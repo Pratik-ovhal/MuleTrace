@@ -71,14 +71,14 @@ with c1:
 with c2:
     stat_card("Open alerts", format_int(open_alerts_count), f"Score ≥ {alert_threshold}")
 with c3:
-    stat_card("High risk", format_int(high_risk_count), f"Score {config.HIGH_RISK_MIN}–100")
+    stat_card("High risk", format_int(high_risk_count), f"Score {config.HIGH_RISK_MIN} to 100")
 with c4:
     stat_card("Cleared today", format_int(cleared_today_count), "Session review state")
 
 st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
 # Compact filter row
-risk_options = ["All risk levels", "High (70–100)", "Medium (40–69)", "Low (<40)"]
+risk_options = ["All risk levels", "High (70 to 100)", "Medium (40 to 69)", "Low (<40)"]
 pattern_options = ["All patterns"] + sorted(flagged_df["top_pattern"].unique().tolist())
 
 f_col0, f_col1, f_col2, f_col3, f_col4 = st.columns([2.4, 2.0, 2.4, 1.8, 1.2], vertical_alignment="bottom")
@@ -151,8 +151,8 @@ else:
     headers = ["Account ID", "Score", "Risk level", "Pattern", "Top reason", "Links", "Last activity", ""]
     for hc, title in zip(h_cols, headers):
         hc.markdown(
-            f'<div style="font-size:12px;font-weight:500;color:{COLORS["text_muted"]};'
-            f'border-bottom:1px solid {COLORS["hairline_strong"]};padding:8px 0;">{title}</div>',
+            f'<div style="font-size:12px;line-height:16px;font-weight:500;color:{COLORS["text_muted"]};'
+            f'padding:8px 0;">{title}</div><div class="mt-rule-strong"></div>',
             unsafe_allow_html=True,
         )
 
@@ -160,30 +160,30 @@ else:
         r_cols = st.columns([1.25, 1.25, 1.35, 1.45, 3.25, 0.75, 1.45, 0.85], vertical_alignment="center")
         aid = str(row.account_id)
         cleared_note = (
-            f'<div style="font-size:11px;color:{COLORS["text_muted"]};">Cleared</div>'
+            f'<div style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Cleared</div>'
             if aid in cleared_ids
             else ""
         )
         r_cols[0].markdown(
-            f'<span class="mt-mono" style="font-size:13px;font-weight:500;">{html.escape(aid)}</span>{cleared_note}',
+            f'<span class="mt-mono" style="font-size:14px;line-height:20px;font-weight:500;">{html.escape(aid)}</span>{cleared_note}',
             unsafe_allow_html=True,
         )
         r_cols[1].markdown(score_bar_html(row.final_score, row.band), unsafe_allow_html=True)
         r_cols[2].markdown(risk_badge_html(row.band, row.final_score), unsafe_allow_html=True)
         r_cols[3].markdown(
-            f'<span style="font-size:12px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_pattern))}</span>',
+            f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_pattern))}</span>',
             unsafe_allow_html=True,
         )
         r_cols[4].markdown(
-            f'<span style="font-size:13px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_reason))}</span>',
+            f'<span style="font-size:14px;line-height:20px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_reason))}</span>',
             unsafe_allow_html=True,
         )
         r_cols[5].markdown(
-            f'<span class="mt-mono" style="font-size:13px;color:{COLORS["text_secondary"]};">{int(row.connected_accounts)}</span>',
+            f'<span class="mt-mono" style="font-size:14px;line-height:20px;color:{COLORS["text_secondary"]};">{int(row.connected_accounts)}</span>',
             unsafe_allow_html=True,
         )
         r_cols[6].markdown(
-            f'<span class="mt-mono" style="font-size:12px;color:{COLORS["text_muted"]};">{html.escape(str(row.last_activity))}</span>',
+            f'<span class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{html.escape(str(row.last_activity))}</span>',
             unsafe_allow_html=True,
         )
         if r_cols[7].button("Review", key=f"rev_{aid}", width="stretch"):
@@ -220,7 +220,7 @@ else:
             marker_color=bar_colors,
             text=pat_counts["Alerts"],
             textposition="outside",
-            textfont=dict(family="Source Code Pro, monospace", size=12, color=COLORS["text_secondary"]),
+            textfont=dict(family="Geist Mono, Cascadia Mono, monospace", size=12, color=COLORS["text_secondary"]),
             width=0.58,
         )
     )
@@ -229,9 +229,9 @@ else:
         margin=dict(l=8, r=40, t=8, b=8),
         plot_bgcolor=COLORS["surface"],
         paper_bgcolor=COLORS["surface"],
-        xaxis=dict(title=None, showgrid=True, gridcolor="#EDF0F3", zeroline=False, tickfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"])),
-        yaxis=dict(title=None, tickfont=dict(size=13, color=COLORS["text_primary"])),
-        font=dict(family="Inter, sans-serif", color=COLORS["text_primary"]),
+        xaxis=dict(title=None, showgrid=True, gridcolor="#EFEFEF", zeroline=False, tickfont=dict(family="Geist Mono, Cascadia Mono, monospace", size=12, color=COLORS["text_muted"])),
+        yaxis=dict(title=None, tickfont=dict(size=14, color=COLORS["text_primary"])),
+        font=dict(family="Geist, Manrope, Segoe UI Variable, sans-serif", color=COLORS["text_primary"]),
     )
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 

@@ -28,19 +28,19 @@ from muletrace.ui.theme import COLORS
 
 
 def inject_green_form_button_css() -> None:
-    """Style st.form_submit_button in forest green to match the Trace/Review CTA spec."""
+    """Style st.form_submit_button in primary green to match the Trace/Review CTA spec."""
     st.markdown(
         f"""
         <style>
         div[data-testid="stFormSubmitButton"] > button {{
             background-color: {COLORS["action_green"]} !important;
-            border-color: {COLORS["action_green"]} !important;
+            border: 1px solid {COLORS["action_green"]} !important;
             color: #FFFFFF !important;
-            font-weight: 500;
+            font-weight: 600 !important;
         }}
         div[data-testid="stFormSubmitButton"] > button:hover {{
-            background-color: #155E39 !important;
-            border-color: #155E39 !important;
+            background-color: {COLORS["action_green_hover"]} !important;
+            border-color: {COLORS["action_green_hover"]} !important;
         }}
         </style>
         """,
@@ -204,15 +204,15 @@ def render_money_trail_panel(
                 graph_html = build_trace_graph_html(trace_result, height_px=440)
                 components.html(graph_html, height=452, scrolling=False)
 
-        # Quiet inline legend
+        # Quiet inline legend (full perimeter border container, nested radius)
         st.markdown(
-            f'<div style="display:flex;flex-wrap:wrap;gap:16px;padding:10px 4px;font-size:12px;'
-            f'color:{COLORS["text_secondary"]};border-bottom:1px solid {COLORS["hairline"]};">'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["victim_stroke"]};margin-right:6px;"></span>Victim</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_high"]};margin-right:6px;"></span>High risk (70–100)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_medium"]};margin-right:6px;"></span>Medium risk (40–69)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["outline"]};margin-right:6px;"></span>Low (&lt;40)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:{COLORS["device_stroke"]};margin-right:6px;"></span>Shared device</span>'
+            f'<div class="mt-inner-tile" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12px;line-height:16px;'
+            f'color:{COLORS["text_secondary"]};">'
+            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["victim_stroke"]};margin-right:8px;"></span>Victim</span>'
+            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_high"]};margin-right:8px;"></span>High risk (70 to 100)</span>'
+            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_medium"]};margin-right:8px;"></span>Medium risk (40 to 69)</span>'
+            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["outline"]};margin-right:8px;"></span>Low (&lt;40)</span>'
+            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:{COLORS["device_stroke"]};margin-right:8px;"></span>Shared device</span>'
             f'</div>',
             unsafe_allow_html=True,
         )
@@ -232,12 +232,12 @@ def render_money_trail_panel(
                 gap_val = float(edge["gap_minutes"])
                 gap_str = "+0m" if gap_val <= 0 else f"+{format_minutes(gap_val)}"
                 cards_html += (
-                    f'<div style="min-width:140px;flex:1;padding:12px;border-radius:8px;'
+                    f'<div style="min-width:144px;flex:1;padding:12px;border-radius:12px;'
                     f'background:{COLORS["surface"]};border:1px solid {COLORS["hairline"]};">'
-                    f'<div class="mt-mono" style="font-size:11px;color:{COLORS["text_muted"]};">{ts_short} · {date_short}</div>'
-                    f'<div style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};margin:4px 0;">{html.escape(amt_str)} '
-                    f'<span class="mt-mono" style="font-size:12px;color:{COLORS["text_muted"]};">{gap_str}</span></div>'
-                    f'<div class="mt-mono" style="font-size:11px;color:{COLORS["text_secondary"]};">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
+                    f'<div class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{ts_short} · {date_short}</div>'
+                    f'<div style="font-size:14px;line-height:20px;font-weight:500;color:{COLORS["text_primary"]};margin:4px 0;">{html.escape(amt_str)} '
+                    f'<span class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{gap_str}</span></div>'
+                    f'<div class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_secondary"]};">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
                     f'</div>'
                 )
             st.markdown(
@@ -294,17 +294,18 @@ def render_money_trail_panel(
 
             card_html = (
                 f'<div class="mt-card">'
-                f'<div style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};margin-bottom:4px;">Why this was flagged</div>'
-                f'<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid {COLORS["hairline"]};">'
-                f'<span class="mt-mono" style="font-size:13px;font-weight:500;">{html.escape(sel_acc)}</span>'
-                f'<span style="font-size:12px;color:{COLORS["text_muted"]};">{html.escape(status_txt)}</span>'
+                f'<div style="font-size:14px;line-height:20px;font-weight:500;color:{COLORS["text_primary"]};margin-bottom:4px;">Why this was flagged</div>'
+                f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+                f'<span class="mt-mono" style="font-size:14px;line-height:20px;font-weight:500;">{html.escape(sel_acc)}</span>'
+                f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{html.escape(status_txt)}</span>'
                 f'</div>'
+                f'<div class="mt-rule" style="margin-bottom:12px;"></div>'
                 f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">'
-                f'<span style="font-size:12px;color:{COLORS["text_muted"]};">Risk score</span>'
+                f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Risk score</span>'
                 f'{risk_badge_html(band)}'
                 f'</div>'
-                f'<div style="font-size:32px;font-weight:500;letter-spacing:-0.02em;color:{COLORS["text_primary"]};font-variant-numeric:tabular-nums;margin-bottom:12px;">'
-                f'{fscore}<span style="font-size:16px;color:{COLORS["text_muted"]};font-weight:400;"> / 100</span>'
+                f'<div class="mt-mono" style="font-size:30px;line-height:36px;font-weight:600;color:{COLORS["text_primary"]};font-variant-numeric:tabular-nums;">'
+                f'{fscore}<span style="font-size:16px;line-height:24px;color:{COLORS["text_muted"]};font-weight:400;"> / 100</span>'
                 f'</div>'
                 f'</div>'
             )

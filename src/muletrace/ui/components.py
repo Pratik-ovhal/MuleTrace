@@ -1,4 +1,4 @@
-"""Shared UI components for MuleTrace — calm ledger craft."""
+"""Shared UI components — SKILL.md & SKILL (1).md compliant."""
 
 from __future__ import annotations
 
@@ -40,28 +40,26 @@ def risk_badge_html(band: str, score: int | float | None = None, prefix_score: b
 
 
 def score_bar_html(score: int | float, band: str) -> str:
-    """Render tabular numeric risk score paired with a hairline progress bar."""
+    """Render tabular numeric risk score paired with a clean progress bar."""
     s_int = max(0, min(100, int(round(float(score)))))
     color = risk_color(band)
     return (
         f'<div class="mt-bar-wrap">'
-        f'<span class="mt-mono" style="width:24px;font-size:13px;font-weight:500;text-align:right;">{s_int}</span>'
+        f'<span class="mt-mono" style="width:24px;font-size:14px;line-height:20px;font-weight:500;text-align:right;">{s_int}</span>'
         f'<div class="mt-bar-track"><div class="mt-bar-fill" style="width:{s_int}%;background:{color};"></div></div>'
         f'</div>'
     )
 
 
 def stat_card(label: str, value: str, subtitle: str, accent_color: str | None = None) -> None:
-    """Render a quiet numbers-only KPI card (sentence case, no decorative icons/dots)."""
-    _ = accent_color  # intentionally unused — chrome stays quiet
+    """Render a flat numbers-only KPI card using spacing and type tokens."""
+    _ = accent_color
     st.markdown(
-        f"""
-        <div class="mt-stat-card">
-            <div class="mt-stat-label">{html.escape(label)}</div>
-            <div class="mt-stat-value">{html.escape(value)}</div>
-            <div class="mt-stat-sub">{html.escape(subtitle)}</div>
-        </div>
-        """,
+        f'<div class="mt-stat-card">'
+        f'<div class="mt-stat-label">{html.escape(label)}</div>'
+        f'<div class="mt-stat-value">{html.escape(value)}</div>'
+        f'<div class="mt-stat-sub">{html.escape(subtitle)}</div>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -82,31 +80,26 @@ def render_reason_list(reasons: Iterable[str], band: str = "HIGH") -> None:
 def render_sidebar_brand() -> None:
     """Render flat geometric MuleTrace mark (two linked hops) and wordmark."""
     logo_svg = (
-        '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
-        '<line x1="6" y1="16" x2="12" y2="8" stroke="#9099AD" stroke-width="1.6" stroke-linecap="round"/>'
-        '<line x1="12" y1="8" x2="18" y2="14" stroke="#9099AD" stroke-width="1.6" stroke-linecap="round"/>'
-        '<circle cx="6" cy="16" r="2.6" fill="#EEF1F6"/>'
-        '<circle cx="12" cy="8" r="2.6" fill="#EEF1F6"/>'
-        '<circle cx="18" cy="14" r="2.6" fill="#1A7346"/>'
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+        '<line x1="5" y1="17" x2="12" y2="7" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round"/>'
+        '<line x1="12" y1="7" x2="19" y2="15" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round"/>'
+        '<circle cx="5" cy="17" r="2.75" fill="#F5F5F5"/>'
+        '<circle cx="12" cy="7" r="2.75" fill="#F5F5F5"/>'
+        '<circle cx="19" cy="15" r="2.75" fill="#166534"/>'
         '</svg>'
     )
     with st.sidebar:
         st.markdown(
-            f"""
-            <div class="mt-brand">
-                {logo_svg}
-                <div>
-                    <div class="mt-brand-title">MuleTrace</div>
-                    <div class="mt-brand-sub">Fraud operations</div>
-                </div>
-            </div>
-            """,
+            f'<div class="mt-brand">{logo_svg}'
+            f'<div><div class="mt-brand-title">MuleTrace</div>'
+            f'<div class="mt-brand-sub">Fraud operations</div></div></div>'
+            f'<div class="mt-divider-rail"></div>',
             unsafe_allow_html=True,
         )
 
 
 def render_sidebar_footer(open_alerts_count: int | None = None) -> None:
-    """Render quiet open-alert tally and team metadata in the sidebar footer."""
+    """Render quiet open alert tally and team metadata in the sidebar footer."""
     with st.sidebar:
         count_html = (
             f'<div class="mt-sidebar-count"><span>Open alerts</span>'
@@ -115,19 +108,18 @@ def render_sidebar_footer(open_alerts_count: int | None = None) -> None:
             else ""
         )
         st.markdown(
-            f"""
-            <div class="mt-sidebar-footer">
-                {count_html}
-                <div>Team HyperNode</div>
-                <div>INCURSION 2027 · FZ-2</div>
-            </div>
-            """,
+            f'<div class="mt-sidebar-footer">'
+            f'<div class="mt-divider-rail"></div>'
+            f'{count_html}'
+            f'<div>Team HyperNode</div>'
+            f'<div>INCURSION 2027 · FZ-2</div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
 
 
 def render_top_bar() -> None:
-    """Render minimal top bar with right-aligned synthetic-data status indicator."""
+    """Render minimal top bar with right-aligned synthetic data status indicator."""
     st.markdown(
         f'<div class="mt-topbar-meta"><span class="mt-status-dot"></span>'
         f'<span>{html.escape(config.SYNTHETIC_BADGE_TEXT)}</span></div>',
@@ -136,9 +128,12 @@ def render_top_bar() -> None:
 
 
 def render_page_header(title: str, subtitle: str) -> None:
+    """Render hero/page heading capped at 680px with light gradient text per SKILL.md B5."""
     st.markdown(
+        f'<div class="mt-hero-wrap">'
         f'<h1 class="mt-page-title">{html.escape(title)}</h1>'
-        f'<p class="mt-page-sub">{html.escape(subtitle)}</p>',
+        f'<p class="mt-page-sub">{html.escape(subtitle)}</p>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -157,11 +152,10 @@ def render_section_head(title: str, meta: str = "") -> None:
 def render_footer() -> None:
     """Mandatory compliance footer shown on every page (PLAN.md Rule 7)."""
     st.markdown(
-        f"""
-        <div class="mt-footer">
-            <span>{html.escape(config.FOOTER_TEXT)}</span>
-            <span>Synthetic dataset · Amounts in INR (₹)</span>
-        </div>
-        """,
+        f'<div class="mt-rule"></div>'
+        f'<div class="mt-footer">'
+        f'<span>{html.escape(config.FOOTER_TEXT)}</span>'
+        f'<span>Synthetic dataset · Amounts in INR (₹)</span>'
+        f'</div>',
         unsafe_allow_html=True,
     )

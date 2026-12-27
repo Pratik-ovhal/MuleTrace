@@ -29,10 +29,10 @@ inject_theme()
 render_sidebar_brand()
 
 pages = [
-    st.Page("pages/1_Alerts.py", title="Alerts", icon=":material/notifications_active:", default=True),
-    st.Page("pages/2_Trace_a_Complaint.py", title="Trace a Complaint", icon=":material/account_tree:"),
-    st.Page("pages/3_Account_Review.py", title="Account Review", icon=":material/manage_search:"),
-    st.Page("pages/4_Model_Performance.py", title="Model Performance", icon=":material/analytics:"),
+    st.Page("pages/1_Alerts.py", title="Alerts", default=True),
+    st.Page("pages/2_Trace_a_Complaint.py", title="Trace a complaint"),
+    st.Page("pages/3_Account_Review.py", title="Account review"),
+    st.Page("pages/4_Model_Performance.py", title="Model performance"),
 ]
 
 nav = st.navigation(pages)

@@ -36,7 +36,7 @@ def _node_style(node: Dict[str, object]) -> Dict[str, object]:
                 "border": COLORS["victim_stroke"],
                 "highlight": {"background": "#DCE9FB", "border": "#1D4D9C"},
             },
-            "font": {"color": "#1E3A6E", "size": 12, "face": "Inter, sans-serif"},
+            "font": {"color": "#1E3A6E", "size": 12, "face": "Geist, Manrope, Segoe UI Variable, system-ui, sans-serif"},
             "borderWidth": 2.5,
             "size": 26,
             "title": f"{aid}\nVictim (complaint source)\nHop 0",
@@ -57,7 +57,7 @@ def _node_style(node: Dict[str, object]) -> Dict[str, object]:
             "border": border,
             "highlight": {"background": bg, "border": COLORS["navy"]},
         },
-        "font": {"color": fg, "size": 11, "face": "Inter, sans-serif"},
+        "font": {"color": fg, "size": 12, "face": "Geist, Manrope, Segoe UI Variable, system-ui, sans-serif"},
         "borderWidth": 2 if band == "HIGH" else 1.5,
         "size": 24 if band == "HIGH" else 20,
         "title": (
@@ -120,7 +120,7 @@ def build_trace_graph_html(trace_result: Dict[str, object], height_px: int = 440
             color={"color": COLORS["navy"] if is_seed or gap <= 60 else COLORS["outline"]},
             width=3 if is_seed else (2 if gap <= 60 else 1.5),
             arrows="to",
-            font={"size": 10, "color": COLORS["navy"], "background": "#FFFFFF", "strokeWidth": 0},
+            font={"size": 12, "color": COLORS["text_primary"], "background": "#FFFFFF", "strokeWidth": 0},
         )
 
     # Shared device nodes (teal squares) + dashed links
@@ -142,7 +142,7 @@ def build_trace_graph_html(trace_result: Dict[str, object], height_px: int = 440
                 "border": COLORS["device_stroke"],
                 "highlight": {"background": "#99F6E4", "border": "#0F766E"},
             },
-            font={"color": "#115E59", "size": 10, "face": "Source Code Pro, monospace", "bold": True},
+            font={"color": "#115E59", "size": 12, "face": "Geist Mono, Cascadia Mono, ui-monospace, monospace", "bold": True},
             borderWidth=2,
             title=f"Shared Device: {dev_id}\nLinked accounts: {', '.join(accs)}",
         )

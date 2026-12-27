@@ -55,30 +55,30 @@ with m_left:
     cm_html = (
         f'<div class="mt-card" style="min-height:328px;">'
         f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;">'
-        f'<span style="font-size:15px;font-weight:500;color:{COLORS["text_primary"]};">Confusion matrix</span>'
-        f'<span style="font-size:12px;color:{COLORS["text_muted"]};">Predicted vs actual</span>'
+        f'<span style="font-size:16px;line-height:24px;font-weight:500;color:{COLORS["text_primary"]};">Confusion matrix</span>'
+        f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Predicted vs actual</span>'
         f'</div>'
-        f'<div style="display:grid;grid-template-columns:92px 1fr 1fr;gap:8px;align-items:stretch;">'
+        f'<div style="display:grid;grid-template-columns:96px 1fr 1fr;gap:8px;align-items:stretch;">'
         f'<div></div>'
-        f'<div style="text-align:center;font-size:12px;color:{COLORS["text_muted"]};padding:4px 0;">Flagged</div>'
-        f'<div style="text-align:center;font-size:12px;color:{COLORS["text_muted"]};padding:4px 0;">Cleared</div>'
-        f'<div style="display:flex;align-items:center;font-size:12px;color:{COLORS["text_muted"]};">Actual mule</div>'
-        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
-        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_safe_container"]};">{format_int(tp)}</div>'
-        f'<div style="font-size:12px;color:{COLORS["on_safe_container"]};margin-top:4px;">True mule</div>'
+        f'<div style="text-align:center;font-size:12px;line-height:16px;color:{COLORS["text_muted"]};padding:4px 0;">Flagged</div>'
+        f'<div style="text-align:center;font-size:12px;line-height:16px;color:{COLORS["text_muted"]};padding:4px 0;">Cleared</div>'
+        f'<div style="display:flex;align-items:center;font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Actual mule</div>'
+        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:24px 12px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:24px;line-height:32px;font-weight:600;color:{COLORS["on_safe_container"]};">{format_int(tp)}</div>'
+        f'<div style="font-size:12px;line-height:16px;color:{COLORS["on_safe_container"]};margin-top:4px;">True mule</div>'
         f'</div>'
-        f'<div style="background:{COLORS["risk_high_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
-        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_risk_high_container"]};">{format_int(fn)}</div>'
-        f'<div style="font-size:12px;color:{COLORS["on_risk_high_container"]};margin-top:4px;">Missed mule</div>'
+        f'<div style="background:{COLORS["risk_high_container"]};border-radius:8px;padding:24px 12px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:24px;line-height:32px;font-weight:600;color:{COLORS["on_risk_high_container"]};">{format_int(fn)}</div>'
+        f'<div style="font-size:12px;line-height:16px;color:{COLORS["on_risk_high_container"]};margin-top:4px;">Missed mule</div>'
         f'</div>'
-        f'<div style="display:flex;align-items:center;font-size:12px;color:{COLORS["text_muted"]};">Actual normal</div>'
-        f'<div style="background:{COLORS["risk_medium_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
-        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_risk_medium_container"]};">{format_int(fp)}</div>'
-        f'<div style="font-size:12px;color:{COLORS["on_risk_medium_container"]};margin-top:4px;">False alert</div>'
+        f'<div style="display:flex;align-items:center;font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Actual normal</div>'
+        f'<div style="background:{COLORS["risk_medium_container"]};border-radius:8px;padding:24px 12px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:24px;line-height:32px;font-weight:600;color:{COLORS["on_risk_medium_container"]};">{format_int(fp)}</div>'
+        f'<div style="font-size:12px;line-height:16px;color:{COLORS["on_risk_medium_container"]};margin-top:4px;">False alert</div>'
         f'</div>'
-        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
-        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_safe_container"]};">{format_int(tn)}</div>'
-        f'<div style="font-size:12px;color:{COLORS["on_safe_container"]};margin-top:4px;">Correctly cleared</div>'
+        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:24px 12px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:24px;line-height:32px;font-weight:600;color:{COLORS["on_safe_container"]};">{format_int(tn)}</div>'
+        f'<div style="font-size:12px;line-height:16px;color:{COLORS["on_safe_container"]};margin-top:4px;">Correctly cleared</div>'
         f'</div>'
         f'</div>'
         f'</div>'
@@ -109,10 +109,10 @@ with m_right:
             x=rule_vals,
             name="Rules only",
             orientation="h",
-            marker_color="#CBD2DC",
+            marker_color="#D4D4D4",
             text=[f"{v:.2f}%" for v in rule_vals],
             textposition="outside",
-            textfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"]),
+            textfont=dict(family="Geist Mono, Cascadia Mono, monospace", size=12, color=COLORS["text_muted"]),
         )
     )
     fig.add_trace(
@@ -124,7 +124,7 @@ with m_right:
             marker_color=COLORS["action_green"],
             text=[f"{v:.2f}%" for v in hyb_vals],
             textposition="outside",
-            textfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_primary"]),
+            textfont=dict(family="Geist Mono, Cascadia Mono, monospace", size=12, color=COLORS["text_primary"]),
         )
     )
     fig.update_layout(
@@ -133,10 +133,10 @@ with m_right:
         margin=dict(l=8, r=52, t=24, b=8),
         plot_bgcolor=COLORS["surface"],
         paper_bgcolor=COLORS["surface"],
-        xaxis=dict(range=[0, 114], showgrid=True, gridcolor="#EDF0F3", zeroline=False, tickfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"])),
-        yaxis=dict(title=None, tickfont=dict(size=13, color=COLORS["text_primary"])),
+        xaxis=dict(range=[0, 114], showgrid=True, gridcolor="#EFEFEF", zeroline=False, tickfont=dict(family="Geist Mono, Cascadia Mono, monospace", size=12, color=COLORS["text_muted"])),
+        yaxis=dict(title=None, tickfont=dict(size=14, color=COLORS["text_primary"])),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(size=12)),
-        font=dict(family="Inter, sans-serif", color=COLORS["text_primary"]),
+        font=dict(family="Geist, Manrope, Segoe UI Variable, sans-serif", color=COLORS["text_primary"]),
     )
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
