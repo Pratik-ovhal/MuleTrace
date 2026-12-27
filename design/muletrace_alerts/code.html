@@ -1,0 +1,781 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts — MuleTrace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#12172B',
+        'on-navy': '#FFFFFF',
+        'sidebar-active': '#2B2F45',
+        'sidebar-muted': '#A6AAC4',
+        'action-green': '#1F8A3F',
+        'on-action-green': '#090909',
+        'safe-container': '#E6F5EA',
+        'on-safe-container': '#003913',
+        'gold': '#C9A227',
+        'gold-container': '#FFEFCE',
+        'on-gold-container': '#3D2E00',
+        'risk-high': '#D9402B',
+        'on-risk-high': '#080808',
+        'risk-high-container': '#FFEDEA',
+        'on-risk-high-container': '#690005',
+        'risk-medium': '#E8A33D',
+        'on-risk-medium': '#241A00',
+        'risk-medium-container': '#FFF4DF',
+        'on-risk-medium-container': '#3D2E00',
+        'light-primary': '#12172B',
+        'light-on-primary': '#FFFFFF',
+        'light-background': '#F4F5F8',
+        'light-on-background': '#12172B',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#12172B',
+        'light-surface-variant': '#F0F1F4',
+        'light-on-surface-variant': '#44474A',
+        'light-outline': '#75777A',
+        'light-outline-variant': '#E1E2E5',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-full lg:w-60 shrink-0 bg-navy text-on-navy flex flex-col justify-between lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-sm pb-gutter-md border-b border-sidebar-active">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-sidebar-active text-gold">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">hub</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-md text-on-navy tracking-tight" data-design-text-token="headline-md">MuleTrace</span>
+            <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Fraud Operations</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#alerts" aria-current="page" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-sidebar-active text-on-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-gold" aria-hidden="true">notifications_active</span>
+              <span data-design-text-token="label-lg">Alerts</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-gold-container text-on-gold-container font-label text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">42</span>
+            </span>
+          </a>
+
+          <a href="#trace-complaint" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-sidebar-muted font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-sidebar-active hover:text-on-navy">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Trace a Complaint</span>
+          </a>
+
+          <a href="#account-review" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-sidebar-muted font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-sidebar-active hover:text-on-navy">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">manage_search</span>
+            <span data-design-text-token="label-lg">Account Review</span>
+          </a>
+
+          <a href="#model-performance" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-sidebar-muted font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-sidebar-active hover:text-on-navy">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg">Model Performance</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Analyst Footer -->
+      <div class="p-gutter-lg border-t border-sidebar-active flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-sidebar-muted" data-design-text-token="label-sm">Regional Desk · Mumbai</span>
+        <span class="font-body text-body-sm text-on-navy" data-design-text-token="body-sm">R. Deshmukh (Analyst)</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-10 bg-light-surface border-b border-light-outline-variant px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex-1 max-w-md relative">
+          <label for="account-search" class="sr-only">Search Account ID</label>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-headline-md absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="account-search" type="search" placeholder="Search Account ID (e.g. ACC004128)" class="w-full pl-10 pr-gutter-md py-gutter-sm rounded bg-light-surface border border-light-outline-variant font-body text-body-md text-navy placeholder:text-light-on-surface-variant focus:border-navy focus:ring-1 focus:ring-navy">
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Synthetic feed active" class="inline-block w-2 h-2 rounded-full bg-action-green"></span>
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Demo: synthetic data</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Content -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- Page Heading & Primary Action -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-navy text-balance" data-design-text-token="headline-lg">Alerts — Potential Mule Activity</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Accounts flagged for review by pass-through velocity and linked-hop patterns.
+            </p>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">download</span>
+              <span data-design-text-token="label-lg">Export Queue</span>
+            </button>
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-action-green text-on-action-green font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-lg">Trace a Complaint</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Key Metrics Row -->
+        <section aria-label="Key alert metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase" data-design-text-token="label-md">Accounts monitored</h2>
+              <span class="material-symbols-outlined text-navy text-headline-md" aria-hidden="true">account_balance</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-display-lg text-navy tabular-nums" data-design-text-token="display-lg">8,000</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Active retail &amp; MSME A/Cs</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase" data-design-text-token="label-md">Open alerts</h2>
+              <span class="material-symbols-outlined text-gold text-headline-md" aria-hidden="true">flag</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-display-lg text-navy tabular-nums" data-design-text-token="display-lg">42</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Flagged for human review</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase" data-design-text-token="label-md">High risk</h2>
+              <span class="material-symbols-outlined text-risk-high text-headline-md" aria-hidden="true">warning</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-display-lg text-navy tabular-nums" data-design-text-token="display-lg">11</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Score 80–100 · Priority triage</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-col justify-between gap-gutter-xs">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-md text-light-on-surface-variant uppercase" data-design-text-token="label-md">Cleared today</h2>
+              <span class="material-symbols-outlined text-action-green text-headline-md" aria-hidden="true">check_circle</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-display-lg text-navy tabular-nums" data-design-text-token="display-lg">7</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Reviewed &amp; marked not flagged</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Filter Bar -->
+        <section aria-label="Filter alerts" class="bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="filter-risk" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Risk level</label>
+              <select id="filter-risk" class="rounded bg-light-surface border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value="ALL">All risk levels</option>
+                <option value="HIGH">HIGH (80–100)</option>
+                <option value="MEDIUM">MEDIUM (50–79)</option>
+                <option value="LOW">LOW (0–49)</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="filter-pattern" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Pattern</label>
+              <select id="filter-pattern" class="rounded bg-light-surface border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value="ALL">All patterns</option>
+                <option value="Fan-in">Fan-in</option>
+                <option value="Fan-out">Fan-out</option>
+                <option value="Rapid pass-through">Rapid pass-through</option>
+                <option value="Layering">Layering</option>
+                <option value="Ring">Ring</option>
+                <option value="Shared device">Shared device</option>
+                <option value="New account burst">New account burst</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="filter-date" class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Date range</label>
+              <select id="filter-date" class="rounded bg-light-surface border border-light-outline-variant px-gutter-sm py-gutter-xs font-body text-body-sm text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value="24h">Last 24 hours</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Reactive / Proactive Toggle -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Detection mode</span>
+            <div class="inline-flex rounded border border-light-outline-variant bg-light-surface-variant p-gutter-xs gap-gutter-xs" role="group" aria-label="Reactive or Proactive mode">
+              <button type="button" data-mode="ALL" class="mode-btn px-gutter-sm py-gutter-xs rounded-sm bg-navy text-on-navy font-label text-label-sm transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-sm">All</span>
+              </button>
+              <button type="button" data-mode="Reactive" class="mode-btn px-gutter-sm py-gutter-xs rounded-sm text-navy font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface">
+                <span data-design-text-token="label-sm">Reactive</span>
+              </button>
+              <button type="button" data-mode="Proactive" class="mode-btn px-gutter-sm py-gutter-xs rounded-sm text-navy font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface">
+                <span data-design-text-token="label-sm">Proactive</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Main Alerts Table (Sorted by Risk Score) -->
+        <section aria-label="Flagged accounts table" class="bg-light-surface border border-light-outline-variant rounded shadow-sm flex flex-col">
+          <div class="px-gutter-md py-gutter-sm border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-navy" data-design-text-token="headline-md">Alert Queue</h2>
+            <span id="visible-count" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Showing 8 of 42 alerts · Sorted by risk score</span>
+          </div>
+
+          <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-variant border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Account ID</span>
+                  </th>
+                  <th scope="col" aria-sort="descending" class="px-gutter-sm py-gutter-sm font-label text-label-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="label-md">Risk score</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Risk level</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Pattern detected</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+                    <span data-design-text-token="label-md">Top reason</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">Connected</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="label-md">Last activity</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right whitespace-nowrap">
+                    <span data-design-text-token="label-md">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="alert-rows" class="divide-y divide-light-outline-variant">
+                <!-- Row 1: HIGH 94 -->
+                <tr data-account="ACC004128" data-risk="HIGH" data-pattern="Rapid pass-through" data-mode="Reactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC004128</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">94</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 94%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-high-container text-on-risk-high-container border border-risk-high font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">HIGH · 94/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Rapid pass-through</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Received ₹4,85,000 from 14 senders, forwarded 96% within 20 min.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">17</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">12 min ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 2: HIGH 91 (Shared device) -->
+                <tr data-account="ACC008391" data-risk="HIGH" data-pattern="Shared device" data-mode="Proactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC008391</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">91</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 91%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-high-container text-on-risk-high-container border border-risk-high font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">HIGH · 91/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-gold-container border border-gold font-label text-label-sm text-on-gold-container" data-design-text-token="label-sm">Shared device</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Same device fingerprint logged into 6 unrelated accounts routing ₹9,20,000.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">9</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">24 min ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: HIGH 87 -->
+                <tr data-account="ACC002754" data-risk="HIGH" data-pattern="Fan-in" data-mode="Reactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC002754</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">87</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 87%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-high-container text-on-risk-high-container border border-risk-high font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">HIGH · 87/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Fan-in</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Dormant account received 11 UPI credits totaling ₹2,40,000 in 35 min.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">12</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">38 min ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: HIGH 82 -->
+                <tr data-account="ACC007312" data-risk="HIGH" data-pattern="Layering" data-mode="Reactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC007312</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">82</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 82%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-high-container text-on-risk-high-container border border-risk-high font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">HIGH · 82/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Layering</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">₹3,10,000 split across 4 IMPS hops to out-of-state branches.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">8</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">1 hr ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 5: MEDIUM 69 -->
+                <tr data-account="ACC006102" data-risk="MEDIUM" data-pattern="Fan-out" data-mode="Proactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC006102</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">69</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 69%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-medium-container text-on-risk-medium-container border border-risk-medium font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">MEDIUM · 69/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Fan-out</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Single ₹1,15,000 credit disbursed to 7 newly added UPI payees.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">7</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">2 hr ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: MEDIUM 61 -->
+                <tr data-account="ACC005489" data-risk="MEDIUM" data-pattern="Ring" data-mode="Proactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC005489</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">61</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 61%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-medium-container text-on-risk-medium-container border border-risk-medium font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">MEDIUM · 61/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Ring</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Circular ₹78,500 transfers looping through 4 linked accounts in 3 hours.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">4</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">3 hr ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 7: MEDIUM 54 -->
+                <tr data-account="ACC009140" data-risk="MEDIUM" data-pattern="New account burst" data-mode="Proactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC009140</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">54</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 54%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-risk-medium-container text-on-risk-medium-container border border-risk-medium font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">MEDIUM · 54/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">New account burst</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">Opened 5 days ago; ₹1,05,000 turnover exceeded branch peer baseline.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">5</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">4 hr ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 8: LOW 22 -->
+                <tr data-account="ACC003910" data-risk="LOW" data-pattern="Fan-in" data-mode="Proactive" class="alert-row transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant">
+                  <td class="px-gutter-sm py-gutter-sm font-mono text-mono-md text-navy whitespace-nowrap">
+                    <span data-design-text-token="mono-md">ACC003910</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-md text-navy tabular-nums w-6" data-design-text-token="mono-md">22</span>
+                      <div class="w-16 h-2 rounded-full bg-light-surface-variant overflow-hidden" aria-hidden="true">
+                        <div class="h-full bg-action-green rounded-full" style="width: 22%"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-safe-container text-on-safe-container border border-action-green font-label text-label-sm tabular-nums">
+                      <span data-design-text-token="label-sm">LOW · 22/100</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm whitespace-nowrap">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant border border-light-outline-variant font-label text-label-sm text-navy" data-design-text-token="label-sm">Fan-in</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    <span data-design-text-token="body-sm">₹42,000 retail UPI inflows match verified merchant settlement schedule.</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-md text-navy text-right tabular-nums whitespace-nowrap">
+                    <span data-design-text-token="body-md">3</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm font-body text-body-sm text-light-on-surface-variant whitespace-nowrap">
+                    <span data-design-text-token="body-sm">5 hr ago</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-sm text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-light-surface text-navy border border-light-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-navy hover:text-on-navy">
+                      <span data-design-text-token="label-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Horizontal Bar Chart: Alerts by pattern -->
+        <section aria-label="Alerts by pattern" class="bg-light-surface border border-light-outline-variant rounded p-gutter-md shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-navy" data-design-text-token="headline-md">Alerts by pattern</h2>
+            <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">42 open alerts across 7 detection patterns</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-gutter-xl gap-y-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Rapid pass-through</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-risk-high rounded-full" style="width: 85%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">11</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Fan-in</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-navy rounded-full" style="width: 69%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">9</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Shared device</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-gold rounded-full" style="width: 54%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">7</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Layering</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-navy rounded-full" style="width: 38%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">5</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Fan-out</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-risk-medium rounded-full" style="width: 31%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">4</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">Ring</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-risk-medium rounded-full" style="width: 23%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">3</span>
+            </div>
+
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-36 shrink-0 font-body text-body-sm text-navy" data-design-text-token="body-sm">New account burst</span>
+              <div class="flex-1 h-2.5 rounded-full bg-light-surface-variant overflow-hidden">
+                <div class="h-full bg-action-green rounded-full" style="width: 23%"></div>
+              </div>
+              <span class="w-8 text-right font-mono text-mono-md text-navy tabular-nums" data-design-text-token="mono-md">3</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mandatory Compliance Footer -->
+      <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface flex flex-wrap items-center justify-between gap-gutter-sm">
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+          Alerts indicate potential risk for human review.
+        </p>
+        <p class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+          Synthetic dataset · Amounts in INR (₹)
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.alert-row'));
+      const riskSelect = document.getElementById('filter-risk');
+      const patternSelect = document.getElementById('filter-pattern');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const searchInput = document.getElementById('account-search');
+      const visibleCountEl = document.getElementById('visible-count');
+
+      let activeMode = 'ALL';
+
+      function applyFilters() {
+        const riskVal = riskSelect ? riskSelect.value : 'ALL';
+        const patternVal = patternSelect ? patternSelect.value : 'ALL';
+        const query = searchInput ? searchInput.value.trim().toUpperCase() : '';
+
+        let visible = 0;
+        rows.forEach((row) => {
+          const matchRisk = riskVal === 'ALL' || row.dataset.risk === riskVal;
+          const matchPattern = patternVal === 'ALL' || row.dataset.pattern === patternVal;
+          const matchMode = activeMode === 'ALL' || row.dataset.mode === activeMode;
+          const matchSearch = !query || (row.dataset.account || '').includes(query);
+
+          const show = matchRisk && matchPattern && matchMode && matchSearch;
+          row.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        if (visibleCountEl) {
+          visibleCountEl.textContent = 'Showing ' + visible + ' of 42 alerts · Sorted by risk score';
+        }
+      }
+
+      if (riskSelect) riskSelect.addEventListener('change', applyFilters);
+      if (patternSelect) patternSelect.addEventListener('change', applyFilters);
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeMode = btn.dataset.mode || 'ALL';
+          modeBtns.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle('bg-navy', isActive);
+            b.classList.toggle('text-on-navy', isActive);
+            b.classList.toggle('text-navy', !isActive);
+            b.classList.toggle('hover:bg-light-surface', !isActive);
+          });
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

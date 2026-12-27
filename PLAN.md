@@ -1,0 +1,318 @@
+# MuleTrace: Master Build Plan
+
+> **This file is the single source of truth.** The coding agent must re-read it at the start of every session, tick a step only after its "Done when" check passes, and log every step in the Progress Log at the bottom.
+> Team HyperNode · INCURSION 2027 · Track: Firewall Zero · Problem FZ-2 (MuleTrace India)
+
+---
+
+## 0. Rules for the coding agent (read first, obey always)
+
+1. **One step at a time.** Implement only the step the user names. Stop after it. Never skip ahead.
+2. **After each step:** run the step's "Done when" check, show the output, then tick the checkbox here and add a row to the Progress Log (step, files created or changed, how verified, result). If the check fails, do not tick.
+3. **Do not change anything in Section 2 (Fixed decisions) without asking the user.** If a change is needed, write it under "Deviations" at the bottom and ask.
+4. **No scope creep.** Do not add features, libraries, services or refactors that are not in this plan. Bonus items (Phase 5) only when the user asks.
+5. **Free only.** No paid services, no paid APIs, no database server, no Docker.
+6. **No network calls at runtime.** The app reads local CSV files and precomputed artifacts only.
+7. **Wording rule (very important).** The UI must never say "fraudster", "criminal" or "guilty". Use "flagged for review", "potential risk", "mule-like behaviour". Every page shows the footer: *"Alerts indicate potential risk for human review, not proof of wrongdoing."*
+8. **Never hardcode results.** All numbers shown in the UI (counts, risk scores, precision, recall) must come from the data or from `artifacts/`. No placeholder or invented metrics.
+9. **Label isolation.** `data/labels.csv` is used ONLY by (a) the model training code and (b) the evaluation code. Feature code, rule code, tracing code and every page except Model Performance must never read it. A test enforces this (Step 3.1).
+10. **Secrets.** See Section 6. Never print, log, commit or hardcode a secret.
+11. **Windows.** The user works on Windows PowerShell (project folder `D:\Hackathon\Incursion`). Give commands for PowerShell. Activate the virtual environment with `.venv\Scripts\Activate.ps1`.
+12. **Keep replies short.** After each step reply with: what changed, how to verify, what the next step is.
+13. **Plan vs. design conflicts.** `PLAN.md` decides behaviour (data, logic, wording, security, scope). The Stitch design decides appearance (colours, fonts, spacing, layout). If they differ on anything else (a card, control, or text), do not guess: record it in the "Differences" section of `DESIGN_NOTES.md` with your proposed choice and ask the user before building that element. Never build a control that has no real data behind it.
+
+---
+
+## 1. Project summary (what we are building)
+
+**Problem:** Stolen money is moved through "mule accounts" that receive it and pass it on within minutes. Banks see only fragments.
+
+**Solution:** MuleTrace is a bank-analyst web dashboard that (a) traces where a victim's money went and (b) scans all accounts for mule-like behaviour, shows the money trail as a graph, and explains every alert in plain language.
+
+**Two modes:**
+- **Reactive:** victim complaint, then follow the money forward from the scammer's account.
+- **Proactive:** score all accounts and show an alert queue.
+
+**Four screens** (designs are in the project's design folder, made with Google Stitch): Alerts, Trace a Complaint (hero screen), Account Review, Model Performance.
+
+**All data is synthetic.** The dashboard must say "Demo: synthetic data".
+
+---
+
+## 2. Fixed decisions (technology, do not change)
+
+| Area | Decision |
+|---|---|
+| Language | Python 3.11 only. No JavaScript framework. No separate backend. |
+| Web app | **Streamlit** (>=1.36, use `st.navigation` / `st.Page` multipage) with custom CSS to match the Stitch design |
+| Data handling | **pandas** (>=2.2), **numpy** (>=1.26) |
+| Graph analysis | **networkx** (>=3.2) |
+| Machine learning | **scikit-learn** (>=1.4): `RandomForestClassifier(n_estimators=300, class_weight="balanced_subsample", min_samples_leaf=3, random_state=42)`. No deep learning, no XGBoost, no LLM. |
+| Network graph display | **pyvis** (0.3.2), rendered with `streamlit.components.v1.html` |
+| Charts | **plotly** (>=5.20) via `st.plotly_chart` |
+| Config / env | **python-dotenv** (only to load local `.env`) |
+| Testing | **pytest** |
+| Storage | **CSV files** in `data/` + precomputed files in `artifacts/`. No database. |
+| Hosting | **Streamlit Community Cloud** from a public GitHub repo (free). Backup: Render free tier. |
+| Randomness | `random_state=42` everywhere |
+
+After installing, pin exact versions into `requirements.txt` (`pip freeze`, keep only the libraries above and their needed dependencies).
+
+**No API key is needed for the baseline app.** There is no LLM and no paid service in this plan.
+
+---
+
+## 3. Data contract (files already in `data/`)
+
+| File | Columns | Who may read it |
+|---|---|---|
+| `accounts.csv` | account_id, account_type, created_date, city | everything |
+| `transactions.csv` | txn_id, from_account, to_account, amount_inr, timestamp, channel | everything |
+| `devices.csv` | account_id, device_id | everything |
+| `labels.csv` | account_id, is_mule, ring_id, pattern_type | **only training + evaluation** |
+
+Facts: 8,000 accounts, about 110,000 transactions, 5 Jan to 18 Feb 2025. 149 mules in 20 rings. `pattern_type` values: normal, fan_in, fan_out, rapid_pass_through, layering, ring, shared_device, new_account_burst, and hard negatives (hard_negative_busy_shop, hard_negative_payroll, hard_negative_landlord_forward, hard_negative_family_device). Timestamps are strings like `2025-01-05 14:32:10`. Amounts are in INR. Show amounts in Indian grouping, e.g. ₹1,00,000.
+
+---
+
+## 4. Detection specification
+
+### 4.1 Features per account (computed from accounts, transactions, devices only; never labels)
+
+| ID | Feature | Definition |
+|---|---|---|
+| F01 | in_count, out_count | number of incoming and outgoing transactions |
+| F02 | unique_senders, unique_receivers | distinct counterparties |
+| F03 | total_in, total_out, forward_ratio | forward_ratio = total_out / total_in, capped at 1.5; 0 if no inflow |
+| F04 | passthrough_median_min | for each incoming txn, minutes until the account's next outgoing txn; take the median; use 99999 if the account has no such pair |
+| F05 | fast_forward_share | share of incoming value where the account sends out >= 70% of that amount within 30 minutes of receipt |
+| F06 | max_senders_2h, max_receivers_2h | max distinct senders (receivers) in any 2-hour window |
+| F07 | night_share | share of the account's transactions between 00:00 and 04:59 |
+| F08 | round_share | share of the account's transactions with amount divisible by 100 |
+| F09 | account_age_days, is_new | days between created_date and the account's first transaction (min 0); is_new = age < 30 |
+| F10 | new_burst | 1 if age < 14 days at first activity and txn count >= 15 |
+| F11 | shared_device_accounts | number of OTHER accounts sharing at least one device |
+| F12 | in_cycle | 1 if the account lies on a directed cycle of length 3 or 4 among transfers >= INR 2,000 (use `nx.simple_cycles(G, length_bound=4)` on a pruned graph) |
+| F13 | chain_depth | longest chain (max 6) of pass-through hops, where hop A to B counts if B forwards >= 70% of that amount within 60 minutes |
+| F14 | neighbor_risk | mean first-pass rule score of the account's counterparties (second pass; rule scores only, never labels) |
+
+### 4.2 Rule score (0 to 100, explainable)
+
+Points are summed then capped at 100. Weights are starting values; they may be tuned on the **training split only**, and must be frozen (saved in `artifacts/config.json`) **before** Step 1.6 evaluates the test split.
+
+| Signal | Max points | Scaling |
+|---|---|---|
+| fast_forward_share | 30 | linear from 0.2 to 0.8 |
+| max_senders_2h | 20 | linear from 3 to 10 |
+| max_receivers_2h | 15 | linear from 3 to 8 |
+| in_cycle | 20 | 0 or 20 |
+| chain_depth | 15 | linear from 2 to 4 |
+| shared_device_accounts | 15 | linear from 1 to 3 |
+| new_burst | 15 | 0 or 15 |
+| night_share | 8 | linear from 0.05 to 0.25 |
+| round_share | 8 | linear from 0.3 to 0.7, only if in_count + out_count >= 5 |
+| neighbor_risk | 10 | linear from 20 to 60 |
+
+**Legitimate-retention dampener:** if forward_ratio < 0.4, multiply the score by 0.4 (a busy shop that keeps its money must not be flagged).
+**Payroll dampener:** if out_count >= 8 and all outgoing transfers fall inside one 30-minute window and in_count is small, multiply by 0.5 (employer paying salaries).
+
+### 4.3 Reasons (plain language)
+
+Every account gets its top 3 contributing signals turned into sentences with real numbers, for example:
+- "Received money from 14 different senders within 2 hours"
+- "Forwarded 96% of incoming money within 30 minutes"
+- "Shares a device with 2 other flagged accounts"
+- "Account was created 6 days before its first activity"
+- "Part of a money loop between 3 accounts"
+- "Sent money to 7 different accounts within 2 hours"
+- "Active mostly at night (31% of transactions between midnight and 5 AM)"
+Store reasons as JSON in `artifacts/reasons.json`. If an account is LOW risk, show one reassuring reason (e.g. "Keeps most incoming money; slow, regular payments").
+
+### 4.4 ML model and final score
+- Train `RandomForestClassifier` (Section 2) on features F01 to F13 and F14, target = `is_mule`.
+- `ml_prob` = predicted probability of mule.
+- **final_score = round(0.6 × rule_score + 0.4 × 100 × ml_prob)**
+- Risk bands: **HIGH >= 70, MEDIUM 40 to 69, LOW < 40**.
+- **ALERT_THRESHOLD:** choose from **out-of-fold** predictions on the TRAIN split (not in-sample training predictions). Use `GroupKFold(n_splits=5)` on the training split, grouped by `ring_id` (assign each normal account a random group). Train 5 models, collect out-of-fold `ml_prob`, compute out-of-fold `final_score`, then pick the lowest threshold with out-of-fold false-alert rate <= 1%, maximizing F1. Save the threshold and frozen rule weights in `artifacts/config.json`. After that, fit the final model on all training data. A flagged account = `final_score >= ALERT_THRESHOLD`.
+
+### 4.5 Train / test split (no leakage)
+- Split **by ring**: about 14 rings (and their mules) to train, about 6 rings to test (seed 42).
+- Normal accounts (including hard negatives) split randomly 70/30, stratified so hard negatives appear in both.
+- Neighbour-based features use only rule scores, so ring-mates do not leak labels.
+- **Report headline numbers on the TEST split only.** Also show a rule-only baseline on the same test split. Label any whole-dataset number clearly as "all accounts (includes training data)".
+
+### 4.6 Metrics to compute and show
+Precision, recall, false-alert rate (false alerts / all legitimate accounts), F1, PR-AUC, confusion matrix, per-pattern recall (which mule patterns are caught), hard-negative table (flagged / total for each hard-negative type), and scoring latency (ms per account and seconds for all accounts). Save to `artifacts/metrics.json`.
+
+### 4.7 Reactive trace (money trail)
+Input: a transaction ID (or victim account + amount + time to find it).
+Algorithm: start at the transaction's `to_account`. Breadth-first search forward over outgoing transfers that happen AFTER the money was received, within 72 hours of the first transaction, up to 5 hops. Cap the result at 40 nodes (keep the largest amounts). For each edge record amount, timestamp, and `gap_minutes` (receipt to forward). Mark accounts with no onward transfers as "holding / end of trail". Return nodes (with final_score and risk band), edges, and a list of the hops for the timeline.
+
+---
+
+## 5. Folder structure
+
+```
+Incursion/
+├─ PLAN.md                    (this file)
+├─ DESIGN_NOTES.md            (Step 0.1)
+├─ README.md
+├─ requirements.txt
+├─ .gitignore                 (created BEFORE the first commit)
+├─ .env.example               (names only, no values)
+├─ .streamlit/config.toml     (theme)
+├─ design/                    (Stitch design files, already present)
+├─ data/                      (4 CSVs, already present)
+├─ artifacts/                 (precomputed: features.csv, scores.csv, reasons.json, metrics.json, config.json, model.joblib)
+├─ src/muletrace/
+│  ├─ config.py
+│  ├─ data_loader.py
+│  ├─ features.py
+│  ├─ rules.py
+│  ├─ model.py
+│  ├─ scoring.py
+│  ├─ explain.py
+│  ├─ trace.py
+│  ├─ evaluate.py
+│  └─ ui/ (theme.py, components.py, graph_view.py, formatting.py)
+├─ scripts/
+│  ├─ precompute.py           (features, scores, model, metrics → artifacts/)
+│  └─ check_secrets.py        (Step 3.2)
+├─ app.py                     (st.navigation entry)
+├─ pages/ (1_Alerts.py, 2_Trace_a_Complaint.py, 3_Account_Review.py, 4_Model_Performance.py)
+└─ tests/
+```
+
+---
+
+## 6. Security and secrets (mandatory)
+
+- **The baseline app needs NO API key.** Do not add any API or LLM call.
+- If a key is ever added later (only if the user asks): keep it in a local `.env` file, load it with `python-dotenv` on the **server side only**, on Streamlit Cloud use the app's **Secrets** panel (`st.secrets`). **Never** put a key in front-end code, in HTML or JavaScript sent to the browser, in a CSV, in a notebook, in a commit, in logs, or in this plan.
+- Create `.gitignore` **before the first commit** with at least:
+  ```
+  .env
+  .env.*
+  !.env.example
+  .streamlit/secrets.toml
+  secrets/
+  *.key
+  *.pem
+  .venv/
+  venv/
+  __pycache__/
+  *.pyc
+  .pytest_cache/
+  .ipynb_checkpoints/
+  .DS_Store
+  .idea/
+  .vscode/
+  *.log
+  logs/
+  tmp/
+  ```
+  Do NOT ignore `data/` or `artifacts/` (the deployed app needs them; they are synthetic and safe to publish).
+- Create `.env.example` that lists variable NAMES only (empty values).
+- `scripts/check_secrets.py` scans the repo for key patterns (`AIza[0-9A-Za-z_\-]{35}`, `sk-[A-Za-z0-9]{20,}`, `ghp_[A-Za-z0-9]{30,}`, private-key headers, `api[_-]?key\s*=\s*['"][^'"]+['"]`) and exits non-zero if it finds any. Run it before every commit.
+- If a secret is ever committed: revoke it immediately and create a new one; deleting the file is not enough.
+- The app must contain no real personal or financial data. Everything is synthetic.
+
+---
+
+## 7. Step checklist
+
+Tick `[x]` only after the "Done when" check passes. Do one step at a time.
+
+### Phase 0: Setup and design analysis
+
+- [x] **0.1 Inspect the design.** List every file in `design/`. Open the images / HTML. Identify which file is which screen. Write `DESIGN_NOTES.md` with: file to screen mapping, color hex values, fonts, spacing and corner radius, sidebar items, per-screen component list, and any wording on screens. No code.
+  *Done when:* `DESIGN_NOTES.md` covers all 4 screens and the global style.
+- [x] **0.2 Scaffold.** Create the folder structure (Section 5), `.gitignore` (Section 6), `.env.example`, empty `README.md`, `.streamlit/config.toml` with the Stitch colors, a virtual environment (`python -m venv .venv`), install the Section 2 libraries, write pinned `requirements.txt`. `git init` and make a first commit only after `.gitignore` exists.
+  *Done when:* `streamlit hello` or a stub `app.py` runs, and `git status` shows `.env` and `.venv` are not tracked.
+- [ ] **0.3 Config and data loader.** `config.py` (paths, thresholds, constants) and `data_loader.py` (load and validate the 3 non-label CSVs with proper dtypes, parse timestamps; a separate function `load_labels()` used only by training and evaluation). Add `tests/test_data_loader.py`.
+  *Done when:* test passes and loading all 110k transactions takes under 2 seconds.
+
+### Phase 1: Detection engine
+
+- [ ] **1.1 Feature engineering.** Implement F01 to F11 in `features.py` (vectorized pandas; no per-row Python loops over all transactions). Output one row per account.
+  *Done when:* a script prints the feature table shape (8000 rows) and no NaN except documented ones; unit test on a tiny hand-made 6-transaction example checks forward_ratio, passthrough_median_min and max_senders_2h.
+- [ ] **1.2 Graph features.** Implement F12 (cycles) and F13 (chain depth) using networkx. Keep runtime under 60 seconds.
+  *Done when:* tests on a 3-account loop and a 4-hop chain return in_cycle=1 and chain_depth=4.
+- [ ] **1.3 Rule scoring and dampeners.** `rules.py` implements 4.2 including the neighbor_risk second pass (F14). Return both the score and per-signal contributions. Rule weights may be tuned on the training split only; freeze them (save in `artifacts/config.json`) before Step 1.6.
+  *Done when:* a busy-shop example scores LOW and a hand-made fast pass-through chain scores HIGH (tests).
+- [ ] **1.4 Reasons.** `explain.py` turns the top 3 contributions into sentences with real numbers (4.3).
+  *Done when:* reasons for 5 sample accounts read naturally and contain correct numbers.
+- [ ] **1.5 ML model and final score.** `model.py`: group split (4.5), out-of-fold `ALERT_THRESHOLD` selection using `GroupKFold(n_splits=5)` on the training split (grouped by `ring_id`, normal accounts in random groups) — train 5 models, collect out-of-fold `ml_prob`, compute out-of-fold `final_score`, pick the lowest threshold with out-of-fold false-alert rate <= 1% maximizing F1 — then fit the final Random Forest on all training data. `scoring.py`: blend into `final_score`, bands, `ALERT_THRESHOLD`. Freeze rule weights and threshold in `artifacts/config.json` before Step 1.6. Save `model.joblib` and `config.json`.
+  *Done when:* training runs without errors and the split sizes (rings, accounts) are printed.
+- [ ] **1.6 Evaluation.** `evaluate.py`: metrics in 4.6 on the TEST split (evaluated once, with no retuning afterwards), rule-only baseline, per-pattern recall, hard-negative table, latency. Save `metrics.json`.
+  *Done when:* `metrics.json` exists with every key from 4.6. **Report the numbers honestly even if they are weaker than training results. Do not tune on the test split.**
+- [ ] **1.7 Reactive tracing.** `trace.py` implements 4.7.
+  *Done when:* a test traces a known mule ring transaction and returns hops in time order with gap_minutes, capped at 40 nodes.
+- [ ] **1.8 Precompute script.** `scripts/precompute.py` runs everything and writes `artifacts/features.csv`, `scores.csv` (account_id, rule_score, ml_prob, final_score, band, flagged), `reasons.json`, `metrics.json`, `config.json`, `model.joblib`. Print a timing summary.
+  *Done when:* running it from a clean checkout recreates all artifacts in under 3 minutes.
+
+### Phase 2: User interface (match `DESIGN_NOTES.md` and `design/`)
+
+- [ ] **2.1 Theme and shell.** `ui/theme.py` (injects CSS: navy sidebar, cards, badges, fonts), `app.py` with `st.navigation` and the 4 pages as empty shells, sidebar logo "MuleTrace", top search box, "Demo: synthetic data" tag, global footer wording from rule 7. Shared components in `ui/components.py` (stat card, risk badge with color AND text, score bar, reason list) and `ui/formatting.py` (Indian rupee grouping).
+  *Done when:* app opens, sidebar navigation works, visual style matches the Stitch design closely.
+- [ ] **2.2 Alerts page.** 4 stat cards (with "Cleared today" driven by `st.session_state`, starting at 0), filter bar (risk level, pattern shown as detected signal, search by account ID — skip "Date range" filter and "Detection mode" toggle), "Export Queue" via `st.download_button` exporting currently filtered alerts as CSV (real data only), alerts table sorted by score with bar, badge, top reason, connected accounts, "Review" action. Show "Alerts by pattern" chart. Pattern shown here is the detected top signal, not the hidden label.
+  *Done when:* counts match `scores.csv`; filters work; clicking Review opens Account Review for that account.
+- [ ] **2.3 Trace a Complaint page (hero screen).** Left form (victim account, transaction ID, amount, date; "Trace the money" button; trail list). Center pyvis graph with physics off, hierarchical left-to-right layout, `cdn_resources="in_line"` (no external CDN dependency at runtime), nodes colored by risk (victim blue, red/amber/grey), edge labels with amount and time gap, dashed link and teal square node for shared devices, max 40 nodes. Bottom timeline of hops. Right "Why this was flagged" panel with score, band, 3 to 4 reasons and the buttons "Mark for investigation" / "Mark as cleared" (kept in `st.session_state`, demo only).
+  *Done when:* tracing a real mule-ring transaction from the data shows a readable graph and timeline in under 3 seconds.
+- [ ] **2.4 Account Review page.** Two accounts side by side (default: a top flagged account and a busy shop that is not flagged), signal-strength comparison chart (plotly), last 8 transactions with minutes-until-forwarded column. Account picker for any account.
+  *Done when:* any account ID can be reviewed and numbers match the feature table.
+- [ ] **2.5 Model Performance page.** Metric cards (precision, recall, false-alert rate, F1) from `metrics.json` (TEST split), confusion matrix, rules-only vs rules+ML comparison, per-pattern recall, hard-negative table, footnote about synthetic data and the test split.
+  *Done when:* every number on the page comes from `metrics.json`; none are hardcoded.
+- [ ] **2.6 Polish.** Empty states, loading spinners, `st.cache_data` for all loaders, wording rule audit (search the code for forbidden words), responsive layout, consistent footer, readable on a projector (large fonts).
+  *Done when:* clean walkthrough of all 4 pages with no errors in the terminal.
+
+### Phase 3: Quality and security
+
+- [ ] **3.1 Tests.** Add tests for feature edge cases, rules, trace, and **label isolation** (a test that fails if any module except `model.py` and `evaluate.py` references `labels.csv` or `load_labels`). Run `pytest`.
+  *Done when:* all tests pass.
+- [ ] **3.2 Secret scan.** Write `scripts/check_secrets.py` (Section 6) and run it. Confirm `git check-ignore .env` prints `.env`. Review `git ls-files` for anything that should not be public.
+  *Done when:* the scan reports no findings and ignored files are confirmed.
+- [ ] **3.3 Documentation.** `README.md`: problem, solution, architecture diagram (text or mermaid), how to run (PowerShell commands), dataset description and limitations (copy from the dataset README), metrics honesty note, team HyperNode.
+  *Done when:* a new person can run the app from the README alone.
+
+### Phase 4: Deployment
+
+- [ ] **4.1 Fresh-install test.** Create a new venv, install only from `requirements.txt`, run `scripts/precompute.py` and the app.
+  *Done when:* it works from scratch with no missing packages.
+- [ ] **4.2 GitHub.** User creates a **public** GitHub repo. Agent runs `check_secrets.py`, then commits and gives the push commands. Confirm `data/` and `artifacts/` are included and `.env` is not.
+  *Done when:* repo visible on GitHub with no secrets.
+- [ ] **4.3 Deploy.** User deploys on Streamlit Community Cloud (main file `app.py`, Python 3.11). Agent provides the settings to paste. Smoke test all 4 pages on the live URL.
+  *Done when:* the public URL loads and every page works.
+- [ ] **4.4 Demo script.** Write `DEMO_SCRIPT.md`: a 3-minute walkthrough (Alerts, then Trace a Complaint with a specific real transaction ID from the data, then Account Review flagged vs shop, then Model Performance), with the exact IDs to type.
+  *Done when:* the walkthrough runs end to end on the live site.
+
+### Phase 5: Bonus (only if the user asks, in this order)
+
+- [ ] **5.1 Fund-flow replay:** a time slider on the Trace page that reveals transfers in order.
+- [ ] **5.2 Investigator case summary:** a template-based text summary (no LLM, no API key) and a "Download case summary" button.
+- [ ] **5.3 Graph export:** download the traced network as GraphML or CSV.
+
+---
+
+## 8. Final checklist before submission
+
+- [ ] All 4 pages work on the live URL
+- [ ] No number on screen is hardcoded
+- [ ] Footer wording present on every page; no forbidden words
+- [ ] `metrics.json` is from the TEST split and the UI says so
+- [ ] README explains the synthetic data and limitations
+- [ ] `check_secrets.py` clean; `.env` ignored; no keys anywhere
+- [ ] Demo script rehearsed with real IDs
+
+---
+
+## 9. Deviations (agent writes here and asks the user before proceeding)
+
+_None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction and built `.venv` with it.)
+
+## 10. Progress Log (agent appends one row per completed step)
+
+| Date | Step | Files created / changed | How verified | Result |
+|---|---|---|---|---|
+| 2026-12-27 | 0.1 | `PLAN.md` (Rule 13, OOF threshold, frozen weights, Alerts/pyvis updates), `DESIGN_NOTES.md` | Inspected all 4 `screen.png`, `code.html`, and `muletrace_design_system.md`; verified all 4 screens & global tokens documented | Pass |
+| 2026-12-27 | 0.2 | `.gitignore`, `.env.example`, `README.md`, `.streamlit/config.toml`, `app.py`, `requirements.txt`, folder scaffold, `.venv` (Python 3.11.9) | `python --version` = 3.11.9; all Section 2 imports OK; `git check-ignore .env .venv` verified; stub `app.py` smoke-tested | Pass |
