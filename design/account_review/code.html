@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account review — MuleTrace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3AA6A0',
+        'on-primary': '#000000',
+        'accent-text': '#6CCFC8',
+        'surface-sidebar': '#000000',
+        'on-surface-sidebar': '#F5F5F5',
+        'surface': '#181818',
+        'on-surface': '#F5F5F5',
+        'surface-card': '#1F1F1F',
+        'on-surface-card': '#F5F5F5',
+        'surface-raised': '#272727',
+        'on-surface-raised': '#F5F5F5',
+        'surface-chip': '#313131',
+        'on-surface-chip': '#F5F5F5',
+        'surface-graph': '#131209',
+        'on-surface-graph': '#F5F5F5',
+        'border-card': '#313131',
+        'border-input': '#4A4A4A',
+        'ink-primary': '#F5F5F5',
+        'ink-secondary': '#C8C8C8',
+        'ink-subtle': '#8F8F8F',
+        'risk-high': '#FF6B6B',
+        'on-risk-high': '#000000',
+        'risk-medium': '#F5B544',
+        'on-risk-medium': '#000000',
+        'risk-low': '#5FD3A0',
+        'on-risk-low': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        's-0': '0px',
+        's-2': '2px',
+        's-4': '4px',
+        's-8': '8px',
+        's-12': '12px',
+        's-16': '16px',
+        's-24': '24px',
+        's-32': '32px',
+        's-40': '40px',
+        's-48': '48px',
+        's-64': '64px',
+        's-80': '80px',
+        's-96': '96px',
+      },
+      fontFamily: {
+        'heading': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'button': ['"Manrope"', 'sans-serif'],
+        'caption': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'heading-3': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'heading-3-mobile': ['32px', { lineHeight: '36px', fontWeight: '600' }],
+        'heading-5': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'heading-6': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-2': ['18px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-3': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'title-4': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-4': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-5': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-6': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'button-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'button-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'caption-3': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'caption-5': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'position': '500ms',
+        'color-opacity': '300ms',
+      },
+      transitionDelay: {
+        'position': '0ms',
+        'color-opacity': '0ms',
+      },
+      transitionTimingFunction: {
+        'position': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'color-opacity': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink-primary font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 256 px Left Sidebar -->
+    <aside class="w-[256px] shrink-0 min-h-[1024px] bg-surface-sidebar border-r border-border-card flex flex-col p-s-24 gap-s-32" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Brand -->
+      <div class="flex items-center gap-s-12">
+        <div class="w-s-32 h-s-32 rounded bg-surface-raised border border-border-card flex items-center justify-center text-accent-text shrink-0" aria-hidden="true">
+          <i class="ph ph-graph text-lg"></i>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-2" class="font-title text-title-2 text-ink-primary">MuleTrace</span>
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Fraud operations</span>
+        </div>
+      </div>
+
+      <!-- 4 Navigation Items Only -->
+      <nav aria-label="Primary navigation" class="flex flex-col gap-s-4">
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-warning-circle text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Alerts</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-git-branch text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Trace a complaint</span>
+        </a>
+        <a href="#" aria-current="page" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded bg-surface-raised text-accent-text font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-user-check text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Account review</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-chart-line-up text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Model performance</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- 1184 px Content Area -->
+    <div class="flex-1 min-w-0 min-h-[1024px] bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- 64 px Top Bar -->
+      <header class="h-s-64 px-s-32 flex items-center justify-end shrink-0">
+        <span data-component-id="chip-demo" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-5">
+          <span data-design-text-token="caption-5">Demo: synthetic data</span>
+        </span>
+      </header>
+
+      <!-- Main Workspace (32 px padding) -->
+      <main class="flex-1 px-s-32 pb-s-32 flex flex-col gap-s-32">
+
+        <!-- Page Title -->
+        <div class="flex flex-col gap-s-4">
+          <h1 data-design-text-token="heading-5" class="font-heading text-heading-5 text-ink-primary text-balance">
+            Account review
+          </h1>
+          <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+            Look up one account, see every transaction, then follow any payment.
+          </p>
+        </div>
+
+        <!-- Search Card (no filters on this page) -->
+        <section aria-label="Account lookup">
+          <form data-component-id="card-search" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8" onsubmit="return false;">
+            <label for="review-account-id" data-design-text-token="title-4" class="font-title text-title-4 text-ink-primary">
+              Account ID
+            </label>
+            <div class="flex items-center gap-s-12">
+              <div class="relative flex-1 max-w-[420px]">
+                <i class="ph ph-magnifying-glass text-base text-ink-subtle absolute left-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                <input id="review-account-id" type="text" value="ACC004128" placeholder="For example ACC004128" class="w-full bg-surface-raised border border-border-input rounded pl-s-40 pr-s-12 py-s-8 text-ink-primary placeholder:text-ink-subtle font-mono text-mono-body focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-s-12 py-s-8 font-button text-button-md transition-colors duration-color-opacity ease-color-opacity hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card">
+                <span data-design-text-token="button-md">Review</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Account Summary Card -->
+        <section aria-label="Account risk summary">
+          <article data-component-id="card-summary" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-24">
+            <div class="flex items-center justify-between gap-s-24 flex-wrap">
+              <div class="flex items-center gap-s-16">
+                <span data-design-text-token="heading-5" class="font-mono text-heading-5 text-ink-primary">ACC004128</span>
+                <span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3">
+                  <i class="ph ph-warning text-sm" aria-hidden="true"></i>
+                  <span data-design-text-token="caption-3">High</span>
+                </span>
+                <span class="inline-flex items-center rounded bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3">
+                  <span data-design-text-token="caption-3">Flagged for review</span>
+                </span>
+              </div>
+
+              <!-- Score bar 91 -->
+              <div class="flex items-center gap-s-12 min-w-[220px]">
+                <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Risk score</span>
+                <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-risk-high rounded-full" style="width: 91%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">91</span>
+              </div>
+            </div>
+
+            <!-- Top 3 Reasons with Icons -->
+            <div class="border-t border-border-card pt-s-16 flex flex-col gap-s-12">
+              <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Top reasons</span>
+              <ul class="grid grid-cols-3 gap-s-16">
+                <li class="bg-surface-raised border border-border-card rounded-xl p-s-16 flex items-start gap-s-12">
+                  <i class="ph ph-arrows-split text-lg text-accent-text shrink-0 mt-s-2" aria-hidden="true"></i>
+                  <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary text-pretty">
+                    Forwarded 96% of incoming money within 30 minutes
+                  </span>
+                </li>
+                <li class="bg-surface-raised border border-border-card rounded-xl p-s-16 flex items-start gap-s-12">
+                  <i class="ph ph-users-three text-lg text-accent-text shrink-0 mt-s-2" aria-hidden="true"></i>
+                  <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary text-pretty">
+                    Received money from 14 different senders within 2 hours
+                  </span>
+                </li>
+                <li class="bg-surface-raised border border-border-card rounded-xl p-s-16 flex items-start gap-s-12">
+                  <i class="ph ph-arrows-clockwise text-lg text-accent-text shrink-0 mt-s-2" aria-hidden="true"></i>
+                  <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary text-pretty">
+                    Part of a money loop between 3 accounts
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </section>
+
+        <!-- All Transactions Section -->
+        <section aria-label="All transactions" class="flex flex-col gap-s-16">
+          <div class="flex items-baseline justify-between gap-s-16">
+            <h2 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary">
+              All transactions
+            </h2>
+            <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle tabular-nums">
+              69 transactions
+            </span>
+          </div>
+
+          <!-- Hint Banner State 1 (Nothing Selected) -->
+          <div id="hint-banner-info" role="region" aria-label="Transaction selection hint" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="bg-surface-raised border border-primary rounded-xl p-s-16 flex items-center gap-s-16">
+            <div class="w-s-40 h-s-40 rounded bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="ph ph-check-square text-2xl"></i>
+            </div>
+            <div class="flex flex-col gap-s-4">
+              <h3 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary text-balance">
+                Check the box next to a transaction to see its money trail.
+              </h3>
+              <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+                Each row is one payment. The trail shows where that money went next.
+              </p>
+            </div>
+          </div>
+
+          <!-- Hint Banner State 2 (Row Selected, hidden on load) -->
+          <div id="hint-banner-success" hidden role="region" aria-label="Selected transaction money trail" data-component-id="banner-success" data-component-type="banner" data-component-variant="success" class="bg-surface-raised border border-risk-low rounded-xl p-s-16 flex items-center gap-s-16">
+            <div class="w-s-40 h-s-40 rounded bg-risk-low text-on-risk-low flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="ph ph-check text-2xl"></i>
+            </div>
+            <div class="flex flex-col gap-s-4">
+              <h3 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary">
+                Showing money trail for <span id="selected-txn-id" class="font-mono">TXN000044643</span>
+              </h3>
+              <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+                Check another row to switch the trail, or uncheck to clear the selection.
+              </p>
+            </div>
+          </div>
+
+          <!-- Transactions Table (9 rows, newest first, no row selected) -->
+          <div data-component-id="table-selectable" data-component-type="table" data-component-variant="selectable" class="bg-surface-card border border-border-card rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-card bg-surface-card h-s-48">
+                  <th scope="col" class="w-s-48 px-s-12">
+                    <span class="sr-only">Select row</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Transaction ID</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Date and time</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Direction</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Counterparty</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Amount</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Channel</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Counterparty risk</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body">
+                <tr data-txn="TXN000044643" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044643" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044643</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 13:42</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-up text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Sent</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC007315</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹1,38,420</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">IMPS</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3"><i class="ph ph-warning text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">High</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044619" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044619" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044619</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 13:19</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-down text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Received</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC001904</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹1,44,100</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">NEFT</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044581" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044581" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044581</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 10:07</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-up text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Sent</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC002641</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹47,850</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">UPI</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-medium" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-medium font-caption text-caption-3"><i class="ph ph-minus-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Medium</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044502" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044502" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044502</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">17 Feb 2025, 21:54</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-up text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Sent</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC006112</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹4,117</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">UPI</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044476" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044476" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044476</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">17 Feb 2025, 16:31</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-down text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Received</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC003490</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹52,940</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">IMPS</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044390" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044390" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044390</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">16 Feb 2025, 19:08</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-up text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Sent</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC007882</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹18,675</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">UPI</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044314" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044314" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044314</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">16 Feb 2025, 11:23</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-down text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Received</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC000512</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹23,490</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">UPI</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044228" aria-selected="false" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044228" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044228</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">15 Feb 2025, 14:51</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-up text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Sent</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC004931</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹9,360</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">IMPS</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+                <tr data-txn="TXN000044165" aria-selected="false" class="hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12"><input type="checkbox" aria-label="Select TXN000044165" class="txn-checkbox w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0 cursor-pointer"></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044165</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">14 Feb 2025, 09:16</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span class="inline-flex items-center gap-s-4 text-ink-primary font-body text-body-6"><i class="ph ph-arrow-down text-sm text-ink-secondary" aria-hidden="true"></i><span data-design-text-token="body-6">Received</span></span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC008207</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹31,745</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">NEFT</span></td>
+                  <td class="px-s-12 whitespace-nowrap"><span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3"><i class="ph ph-check-circle text-sm" aria-hidden="true"></i><span data-design-text-token="caption-3">Low</span></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Footer divided by 1 px rule line -->
+      <footer class="px-s-32 py-s-24 border-t border-border-card">
+        <p data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle text-pretty">
+          Alerts indicate potential risk for human review, not proof of wrongdoing.
+        </p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const checkboxes = document.querySelectorAll('.txn-checkbox');
+      const infoBanner = document.getElementById('hint-banner-info');
+      const successBanner = document.getElementById('hint-banner-success');
+      const selectedTxnEl = document.getElementById('selected-txn-id');
+
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const parentRow = cb.closest('tr');
+          const txnId = parentRow ? parentRow.getAttribute('data-txn') : '';
+          if (cb.checked) {
+            checkboxes.forEach((other) => {
+              if (other !== cb) {
+                other.checked = false;
+                const otherRow = other.closest('tr');
+                if (otherRow) {
+                  otherRow.setAttribute('aria-selected', 'false');
+                  otherRow.classList.remove('bg-surface-raised');
+                }
+              }
+            });
+            if (parentRow) {
+              parentRow.setAttribute('aria-selected', 'true');
+              parentRow.classList.add('bg-surface-raised');
+            }
+            if (selectedTxnEl) selectedTxnEl.textContent = txnId;
+            if (infoBanner) infoBanner.hidden = true;
+            if (successBanner) successBanner.hidden = false;
+          } else {
+            if (parentRow) {
+              parentRow.setAttribute('aria-selected', 'false');
+              parentRow.classList.remove('bg-surface-raised');
+            }
+            if (infoBanner) infoBanner.hidden = false;
+            if (successBanner) successBanner.hidden = true;
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

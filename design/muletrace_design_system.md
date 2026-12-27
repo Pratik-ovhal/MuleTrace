@@ -1,178 +1,202 @@
 ---
-name: "MuleTrace — Financial Crime & Mule Detection System"
-description: "Calm, trustworthy fintech security operations design system for Indian bank fraud analysts and investigators."
+name: "MuleTrace"
+description: "Calm, precise, dark-theme fraud operations dashboard design system for Indian bank officers and investigators tracing mule accounts and payment trails."
 ---
 
 ## Overview
 
-MuleTrace is a desktop security operations dashboard for bank officers and fraud investigators in India. The visual language prioritizes clarity, speed, and analytical trust over decoration: a crisp light workspace (`#F4F5F8`) anchored by a deep navy navigation rail (`#12172B`), clean white cards with subtle borders (`8px` radius), and high-legibility tabular numbers. Every risk indicator pairs color with explicit text (`HIGH`, `MEDIUM`, `LOW`) and a `0–100` score—never color alone.
+MuleTrace is a dark-theme fraud operations workstation for bank officers and investigators in India. The interface is calm, precise, and trustworthy—designed for long investigative sessions where clarity and restraint matter more than visual flair. Every surface is strictly flat with zero gradients, using crisp 1 px borders and deliberate tonal steps to separate navigation, page ground, cards, and interactive states.
 
 ## Colors
 
-The palette pairs authoritative **Navy** (`#12172B`) for the persistent sidebar and headings with **Action Green** (`#1F8A3F`) for primary actions and low-risk / not-flagged states, **Gold** (`#C9A227`) for analytical highlights, **High-Risk Red** (`#D9402B`), and **Medium-Risk Amber** (`#E8A33D`) against a calm **Light Grey** (`#F4F5F8`) canvas and crisp **White** (`#FFFFFF`) cards.
+The palette is dark-only and strictly flat. No gradients are used anywhere in backgrounds, buttons, charts, banners, or bars. Risk is never conveyed by color alone—every risk indicator pairs its semantic color with a Phosphor icon and an explicit text label.
 
 ```yaml
 colors:
-  navy: "#12172B"
-  on-navy: "#FFFFFF"
-  sidebar-active: "#2B2F45"
-  sidebar-muted: "#A6AAC4"
-  action-green: "#1F8A3F"
-  on-action-green: "#090909"
-  safe-container: "#E6F5EA"
-  on-safe-container: "#003913"
-  gold: "#C9A227"
-  gold-container: "#FFEFCE"
-  on-gold-container: "#3D2E00"
-  risk-high: "#D9402B"
-  on-risk-high: "#080808"
-  risk-high-container: "#FFEDEA"
-  on-risk-high-container: "#690005"
-  risk-medium: "#E8A33D"
-  on-risk-medium: "#241A00"
-  risk-medium-container: "#FFF4DF"
-  on-risk-medium-container: "#3D2E00"
-  light:
-    primary: "#12172B"
-    on-primary: "#FFFFFF"
-    background: "#F4F5F8"
-    on-background: "#12172B"
-    surface: "#FFFFFF"
-    on-surface: "#12172B"
-    surface-variant: "#F0F1F4"
-    on-surface-variant: "#44474A"
-    outline: "#75777A"
-    outline-variant: "#E1E2E5"
+  primary: "#3AA6A0"
+  on-primary: "#000000"
+  accent-text: "#6CCFC8"
+  surface-sidebar: "#000000"
+  on-surface-sidebar: "#F5F5F5"
+  surface: "#181818"
+  on-surface: "#F5F5F5"
+  surface-card: "#1F1F1F"
+  on-surface-card: "#F5F5F5"
+  surface-raised: "#272727"
+  on-surface-raised: "#F5F5F5"
+  surface-chip: "#313131"
+  on-surface-chip: "#F5F5F5"
+  surface-graph: "#131209"
+  on-surface-graph: "#F5F5F5"
+  border-card: "#313131"
+  border-input: "#4A4A4A"
+  ink-primary: "#F5F5F5"
+  ink-secondary: "#C8C8C8"
+  ink-subtle: "#8F8F8F"
+  risk-high: "#FF6B6B"
+  on-risk-high: "#000000"
+  risk-medium: "#F5B544"
+  on-risk-medium: "#000000"
+  risk-low: "#5FD3A0"
+  on-risk-low: "#000000"
 ```
 
 ## Typography
 
-**Inter** is used for all headings, metrics, and body copy for its neutral, high-legibility proportions and crisp `tabular-nums` alignment. **Source Code Pro** is used for account IDs (`ACC004128`), transaction references, and numeric risk scores.
+Manrope is used for all UI text, headings, labels, and tables. Geist Mono is reserved exclusively for account IDs (`ACC004128`), transaction IDs (`TXN000044643`), monetary amounts, score figures, and graph edge labels. No italics and no font weight above Semibold (600). All headings, labels, and buttons use sentence case.
+
+Icons: Phosphor
 
 ```yaml
 typography:
-  display-lg:
-    fontFamily: "Inter"
+  heading-3:
+    fontFamily: "Manrope"
     fontSize: 36px
-    fontWeight: 700
-    lineHeight: 42px
-    letterSpacing: -0.5px
-  display-lg-mobile:
-    fontFamily: "Inter"
-    fontSize: 28px
-    fontWeight: 700
-    lineHeight: 34px
-    letterSpacing: -0.25px
-  headline-lg:
-    fontFamily: "Inter"
+    fontWeight: 600
+    lineHeight: 40px
+  heading-3-mobile:
+    fontFamily: "Manrope"
+    fontSize: 32px
+    fontWeight: 600
+    lineHeight: 36px
+  heading-5:
+    fontFamily: "Manrope"
     fontSize: 24px
     fontWeight: 600
-    lineHeight: 30px
-    letterSpacing: -0.25px
-  headline-md:
-    fontFamily: "Inter"
+    lineHeight: 32px
+  heading-6:
+    fontFamily: "Manrope"
+    fontSize: 20px
+    fontWeight: 600
+    lineHeight: 28px
+  title-2:
+    fontFamily: "Manrope"
     fontSize: 18px
+    fontWeight: 500
+    lineHeight: 28px
+  title-3:
+    fontFamily: "Manrope"
+    fontSize: 16px
+    fontWeight: 500
+    lineHeight: 24px
+  title-4:
+    fontFamily: "Manrope"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
+  body-4:
+    fontFamily: "Manrope"
+    fontSize: 14px
+    fontWeight: 600
+    lineHeight: 20px
+  body-5:
+    fontFamily: "Manrope"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
+  body-6:
+    fontFamily: "Manrope"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+  button-md:
+    fontFamily: "Manrope"
+    fontSize: 16px
     fontWeight: 600
     lineHeight: 24px
-    letterSpacing: 0px
-  title-md:
-    fontFamily: "Inter"
-    fontSize: 15px
-    fontWeight: 600
-    lineHeight: 22px
-    letterSpacing: 0px
-  body-md:
-    fontFamily: "Inter"
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 20px
-    letterSpacing: 0px
-  body-sm:
-    fontFamily: "Inter"
-    fontSize: 13px
-    fontWeight: 400
-    lineHeight: 18px
-    letterSpacing: 0px
-  label-lg:
-    fontFamily: "Inter"
+  button-sm:
+    fontFamily: "Manrope"
     fontSize: 14px
     fontWeight: 600
     lineHeight: 20px
-    letterSpacing: 0px
-  label-md:
-    fontFamily: "Inter"
+  caption-3:
+    fontFamily: "Manrope"
     fontSize: 12px
     fontWeight: 600
     lineHeight: 16px
-    letterSpacing: 0.2px
-  label-sm:
-    fontFamily: "Inter"
+  caption-5:
+    fontFamily: "Manrope"
     fontSize: 12px
+    fontWeight: 400
+    lineHeight: 16px
+  mono-body:
+    fontFamily: "Geist Mono"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 20px
+  mono-body-semibold:
+    fontFamily: "Geist Mono"
+    fontSize: 14px
     fontWeight: 600
-    lineHeight: 14px
-    letterSpacing: 0.4px
-  mono-md:
-    fontFamily: "Source Code Pro"
-    fontSize: 13px
-    fontWeight: 500
-    lineHeight: 18px
-    letterSpacing: 0px
+    lineHeight: 20px
+  mono-caption:
+    fontFamily: "Geist Mono"
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 16px
 ```
 
 ## Layout & Spacing
 
-A desktop-first application shell with a fixed `240px` dark navy left sidebar and a fluid main workspace (`#F4F5F8`) with a sticky `64px` top bar. Content uses a 12-column CSS Grid with `16px` and `24px` gutters on a strict `4px` / `8px` spacing scale.
+Desktop-first layout at 1440 px total width: a fixed 256 px left sidebar (`#000000`) and a 1184 px content area (`#181818`) with 32 px padding and a 64 px top bar. Spacing uses only values from the strict scale: 0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 px. Card padding is 24 px, card gaps are 16 px or 24 px, section gaps are 32 px or 48 px, table rows are 48 px high, and main buttons use 8 px vertical and 12 px horizontal padding.
 
 ```yaml
 spacing:
-  gutter-xs: 4px
-  gutter-sm: 8px
-  gutter-md: 16px
-  gutter-lg: 24px
-  gutter-xl: 32px
-  page-margin: 24px
+  s-0: 0px
+  s-2: 2px
+  s-4: 4px
+  s-8: 8px
+  s-12: 12px
+  s-16: 16px
+  s-24: 24px
+  s-32: 32px
+  s-40: 40px
+  s-48: 48px
+  s-64: 64px
+  s-80: 80px
+  s-96: 96px
 ```
 
 ## Elevation & Depth
 
-Cards sit on `#F4F5F8` using `#FFFFFF` surfaces with a crisp `1px` soft border (`#E1E2E5`) and minimal ambient shadow (`0 1px 2px rgba(18, 23, 43, 0.04)`). No heavy drop shadows, no glassmorphism, and no decorative gradients.
+Strictly flat tonal layering with zero drop shadows and zero gradients. Hierarchy is established by surface step (`#000000` sidebar, `#181818` page, `#1F1F1F` cards and tables, `#272727` raised/hover/inputs, `#313131` chips and bar tracks) and 1 px full-perimeter borders (`#313131` for cards, `#4A4A4A` for inputs). Borders always wrap all four sides or none at all; single-side accent borders are never used.
 
 ## Shapes
 
-Cards, panels, and input fields use a consistent `8px` (`DEFAULT`) corner radius. Compact risk badges and status pills use `4px` (`sm`) or `9999px` (`full`) depending on density.
+Corner radii come strictly from the approved set: 0, 2, 4, 6, 8, 12, 16, 24, or full. Cards and banners use 16 px; inputs, buttons, and chips use 8 px; risk badges and tags use full pill radius. When a rounded element sits inside a padded container with a gap under 32 px, inner radius equals outer radius minus the gap if above 2 px.
 
 ```yaml
 rounded:
+  none: 0px
+  xs: 2px
   sm: 4px
+  md: 6px
   DEFAULT: 8px
-  md: 8px
   lg: 12px
+  xl: 16px
+  2xl: 24px
   full: 9999px
 ```
 
 ## Motion & Micro-interaction
 
-Interactions are crisp and immediate with zero decorative animation. State changes (hover, row selection, filter toggles) resolve in `100ms` with `ease-out`.
+Motion is calm and deterministic: 500 ms for position changes and 300 ms for color and opacity transitions on `cubic-bezier(0.22, 1, 0.36, 1)`. Only `transform` and `opacity` (plus flat color fills) are animated. Interactive pressed states scale to `0.98`. All motion respects `prefers-reduced-motion: reduce`.
 
 ```yaml
 motion:
-  state-change:
-    duration: 100ms
+  position:
+    duration: 500ms
     delay: 0ms
-    timingFunction: ease-out
-  surface-enter:
-    duration: 200ms
+    timingFunction: "cubic-bezier(0.22, 1, 0.36, 1)"
+  color-opacity:
+    duration: 300ms
     delay: 0ms
-    timingFunction: cubic-bezier(0.2, 0, 0, 1)
+    timingFunction: "cubic-bezier(0.22, 1, 0.36, 1)"
 ```
 
 ## Voice & Content Strategy
 
-- **Tone:** Objective, calm, and investigative. Alerts indicate potential risk for human review—never proof of wrongdoing.
-- **Terminology:** Always use `"Flagged for review"`, `"Potential mule risk"`, `"Under review"`, `"Cleared / Not flagged"`. Never use `"Guilty"`, `"Fraudster"`, or `"Confirmed criminal"`.
-- **Risk Display:** Always pair risk color with text (`HIGH`, `MEDIUM`, `LOW`) and a `0–100` score (e.g., `HIGH · 92/100`).
-- **Indian Financial Formatting:** Use account IDs like `ACC004128` and Indian rupee grouping (`₹1,00,000`, `₹14,85,000`).
-- **Mandatory Footer:** Every screen includes the footer note: `"Alerts indicate potential risk for human review."`
+Copy is calm, objective, and non-accusatory. MuleTrace never accuses anyone of crime—use "Flagged for review", "potential risk", and "mule like behaviour" instead of "fraudster", "criminal", or "guilty". No hyphens inside any UI text (write "Fan in", "Fan out", "Rapid pass through", "New account burst", "False alert rate", "Mule like"). Dates follow "18 Feb 2025, 13:42". No exclamation marks, no marketing buzzwords, and no single word stranded on the last line of a heading or paragraph.
 
 ## Components
 
@@ -181,6 +205,7 @@ Component implementations live as individual HTML sticker sheet files in
 `<!-- COMPONENT: name -->` comment markers. Read each file before use.
 
 - **Badge** → `@components/badge.html` — `badge-numeric`, `badge-dot`
+- **Banner** → `@components/banner.html` — `banner-info`, `banner-with-action`, `banner-dismissible`
 - **Button** → `@components/button.html` — `button-primary`, `button-icon`, `button-with-icon`
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Table** → `@components/table.html` — `table-standard`, `table-interactive`, `table-selectable`

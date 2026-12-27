@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts — Loading — MuleTrace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3AA6A0',
+        'on-primary': '#000000',
+        'accent-text': '#6CCFC8',
+        'surface-sidebar': '#000000',
+        'on-surface-sidebar': '#F5F5F5',
+        'surface': '#181818',
+        'on-surface': '#F5F5F5',
+        'surface-card': '#1F1F1F',
+        'on-surface-card': '#F5F5F5',
+        'surface-raised': '#272727',
+        'on-surface-raised': '#F5F5F5',
+        'surface-chip': '#313131',
+        'on-surface-chip': '#F5F5F5',
+        'surface-graph': '#131209',
+        'on-surface-graph': '#F5F5F5',
+        'border-card': '#313131',
+        'border-input': '#4A4A4A',
+        'ink-primary': '#F5F5F5',
+        'ink-secondary': '#C8C8C8',
+        'ink-subtle': '#8F8F8F',
+        'risk-high': '#FF6B6B',
+        'on-risk-high': '#000000',
+        'risk-medium': '#F5B544',
+        'on-risk-medium': '#000000',
+        'risk-low': '#5FD3A0',
+        'on-risk-low': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        's-0': '0px',
+        's-2': '2px',
+        's-4': '4px',
+        's-8': '8px',
+        's-12': '12px',
+        's-16': '16px',
+        's-24': '24px',
+        's-32': '32px',
+        's-40': '40px',
+        's-48': '48px',
+        's-64': '64px',
+        's-80': '80px',
+        's-96': '96px',
+      },
+      fontFamily: {
+        'heading': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'button': ['"Manrope"', 'sans-serif'],
+        'caption': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'heading-3': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'heading-3-mobile': ['32px', { lineHeight: '36px', fontWeight: '600' }],
+        'heading-5': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'heading-6': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-2': ['18px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-3': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'title-4': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-4': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-5': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-6': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'button-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'button-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'caption-3': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'caption-5': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'position': '500ms',
+        'color-opacity': '300ms',
+      },
+      transitionDelay: {
+        'position': '0ms',
+        'color-opacity': '0ms',
+      },
+      transitionTimingFunction: {
+        'position': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'color-opacity': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink-primary font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 256 px Left Sidebar -->
+    <aside class="w-[256px] shrink-0 min-h-[1024px] bg-surface-sidebar border-r border-border-card flex flex-col p-s-24 gap-s-32" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Brand -->
+      <div class="flex items-center gap-s-12">
+        <div class="w-s-32 h-s-32 rounded bg-surface-raised border border-border-card flex items-center justify-center text-accent-text shrink-0" aria-hidden="true">
+          <i class="ph ph-graph text-lg"></i>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-2" class="font-title text-title-2 text-ink-primary">MuleTrace</span>
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Fraud operations</span>
+        </div>
+      </div>
+
+      <!-- 4 Navigation Items Only -->
+      <nav aria-label="Primary navigation" class="flex flex-col gap-s-4">
+        <a href="#" aria-current="page" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded bg-surface-raised text-accent-text font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-warning-circle text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Alerts</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-git-branch text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Trace a complaint</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-user-check text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Account review</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-chart-line-up text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Model performance</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- 1184 px Content Area -->
+    <div class="flex-1 min-w-0 min-h-[1024px] bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- 64 px Top Bar -->
+      <header class="h-s-64 px-s-32 flex items-center justify-end shrink-0">
+        <span data-component-id="chip-demo" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-5">
+          <span data-design-text-token="caption-5">Demo: synthetic data</span>
+        </span>
+      </header>
+
+      <!-- Main Workspace (32 px padding) -->
+      <main class="flex-1 px-s-32 pb-s-32 flex flex-col gap-s-32" aria-busy="true" aria-label="Loading alerts">
+
+        <!-- Page Title -->
+        <div class="flex flex-col gap-s-4">
+          <h1 data-design-text-token="heading-5" class="font-heading text-heading-5 text-ink-primary text-balance">
+            Alerts
+          </h1>
+          <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+            Accounts scored as potential mule risk, highest first.
+          </p>
+        </div>
+
+        <!-- Row of 4 Stat Cards (Skeleton Values) -->
+        <section aria-label="Operational summary loading" class="grid grid-cols-4 gap-s-16 items-stretch">
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Accounts monitored</span>
+            <div class="h-s-40 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Open alerts</span>
+            <div class="h-s-40 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">High risk</span>
+            <div class="h-s-40 w-s-48 bg-surface-raised rounded" aria-hidden="true"></div>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Cleared today</span>
+            <div class="h-s-40 w-s-48 bg-surface-raised rounded" aria-hidden="true"></div>
+          </article>
+        </section>
+
+        <!-- Filter Bar + Skeleton Table -->
+        <section aria-label="Flagged accounts queue loading" class="flex flex-col gap-s-16">
+
+          <!-- Filter Bar -->
+          <div class="flex items-center justify-between gap-s-16">
+            <div class="flex items-center gap-s-12">
+              <div class="flex items-center gap-s-8">
+                <label for="filter-risk" class="sr-only">Risk level</label>
+                <select id="filter-risk" disabled aria-label="Risk level" class="bg-surface-raised border border-border-input text-ink-subtle rounded pl-s-12 pr-s-32 py-s-8 font-body text-body-6 cursor-not-allowed">
+                  <option value="all">Risk level: All</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-s-8">
+                <label for="filter-pattern" class="sr-only">Pattern</label>
+                <select id="filter-pattern" disabled aria-label="Pattern" class="bg-surface-raised border border-border-input text-ink-subtle rounded pl-s-12 pr-s-32 py-s-8 font-body text-body-6 cursor-not-allowed">
+                  <option value="all">Pattern: All</option>
+                </select>
+              </div>
+
+              <div class="flex items-center">
+                <label for="search-account-id" class="sr-only">Search account ID</label>
+                <input id="search-account-id" type="text" disabled placeholder="Search account ID" class="w-[200px] bg-surface-raised border border-border-input text-ink-subtle placeholder:text-ink-subtle rounded px-s-12 py-s-8 font-body text-body-6 cursor-not-allowed">
+              </div>
+            </div>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" disabled class="inline-flex items-center justify-center gap-s-8 bg-transparent border border-border-input text-ink-subtle rounded px-s-12 py-s-8 font-button text-button-sm cursor-not-allowed shrink-0">
+              <i class="ph ph-export text-base" aria-hidden="true"></i>
+              <span data-design-text-token="button-sm">Export queue</span>
+            </button>
+          </div>
+
+          <!-- Table Card (8 skeleton rows) -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-card border border-border-card rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-card bg-surface-card h-s-48">
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Account ID</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Risk score</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Risk level</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Pattern detected</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Top reason</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Connected</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Last activity</span></th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle text-right"><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-[116px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[180px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[164px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[172px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[180px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[156px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-[116px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[168px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="border-b border-border-card h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[176px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+                <tr class="h-s-48">
+                  <td class="px-s-12"><div class="h-s-16 w-[84px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-24 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-[160px] bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-24 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12"><div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div></td>
+                  <td class="px-s-12 text-right"><div class="h-s-32 w-s-64 bg-surface-raised rounded ml-auto" aria-hidden="true"></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Alerts by Pattern Skeleton Card (6 bars) -->
+        <section aria-label="Alerts by pattern loading">
+          <article class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-24">
+            <h2 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary">Alerts by pattern</h2>
+            <div class="flex flex-col gap-s-16">
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-[132px] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[88%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-s-64 bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[68%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[54%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-s-96 bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[42%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-s-80 bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[31%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+              <div class="grid grid-cols-[180px_1fr_48px] items-center gap-s-16">
+                <div class="h-s-16 w-[124px] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-12 w-[21%] bg-surface-raised rounded" aria-hidden="true"></div>
+                <div class="h-s-16 w-s-32 bg-surface-raised rounded ml-auto" aria-hidden="true"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </main>
+
+      <!-- Footer divided by 1 px rule line -->
+      <footer class="px-s-32 py-s-24 border-t border-border-card">
+        <p data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle text-pretty">
+          Alerts indicate potential risk for human review, not proof of wrongdoing.
+        </p>
+      </footer>
+
+    </div>
+  </div>
+
+
+</body></html>

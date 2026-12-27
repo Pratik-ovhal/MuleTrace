@@ -111,6 +111,12 @@ Headline metrics are reported **once on the held-out TEST split** (6 unseen mule
 - `.gitignore` excludes `.env`, `.env.*`, `.streamlit/secrets.toml`, `secrets/`, `*.key`, `*.pem`, `.venv/`, and caches.
 - Run `python scripts/check_secrets.py` before every commit.
 
+## Font Licences
+
+Self-hosted font files in `static/fonts/` are served locally (`enableStaticServing = true`) with no runtime Google Fonts requests:
+- **Manrope** (weights 400, 500, 600) — SIL Open Font License 1.1.
+- **Geist Mono** (weights 400, 500) — SIL Open Font License 1.1.
+
 ---
 
 Built by **Team HyperNode** · Synthetic demo only · *Alerts indicate potential risk for human review, not proof of wrongdoing.*

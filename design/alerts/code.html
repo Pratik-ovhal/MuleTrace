@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alerts — MuleTrace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3AA6A0',
+        'on-primary': '#000000',
+        'accent-text': '#6CCFC8',
+        'surface-sidebar': '#000000',
+        'on-surface-sidebar': '#F5F5F5',
+        'surface': '#181818',
+        'on-surface': '#F5F5F5',
+        'surface-card': '#1F1F1F',
+        'on-surface-card': '#F5F5F5',
+        'surface-raised': '#272727',
+        'on-surface-raised': '#F5F5F5',
+        'surface-chip': '#313131',
+        'on-surface-chip': '#F5F5F5',
+        'surface-graph': '#131209',
+        'on-surface-graph': '#F5F5F5',
+        'border-card': '#313131',
+        'border-input': '#4A4A4A',
+        'ink-primary': '#F5F5F5',
+        'ink-secondary': '#C8C8C8',
+        'ink-subtle': '#8F8F8F',
+        'risk-high': '#FF6B6B',
+        'on-risk-high': '#000000',
+        'risk-medium': '#F5B544',
+        'on-risk-medium': '#000000',
+        'risk-low': '#5FD3A0',
+        'on-risk-low': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        's-0': '0px',
+        's-2': '2px',
+        's-4': '4px',
+        's-8': '8px',
+        's-12': '12px',
+        's-16': '16px',
+        's-24': '24px',
+        's-32': '32px',
+        's-40': '40px',
+        's-48': '48px',
+        's-64': '64px',
+        's-80': '80px',
+        's-96': '96px',
+      },
+      fontFamily: {
+        'heading': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'button': ['"Manrope"', 'sans-serif'],
+        'caption': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'heading-3': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'heading-3-mobile': ['32px', { lineHeight: '36px', fontWeight: '600' }],
+        'heading-5': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'heading-6': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-2': ['18px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-3': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'title-4': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-4': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-5': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-6': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'button-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'button-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'caption-3': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'caption-5': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'position': '500ms',
+        'color-opacity': '300ms',
+      },
+      transitionDelay: {
+        'position': '0ms',
+        'color-opacity': '0ms',
+      },
+      transitionTimingFunction: {
+        'position': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'color-opacity': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink-primary font-body antialiased">
+  <div class="min-h-[1024px] w-full flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Fixed 256 px Left Sidebar -->
+    <aside class="w-[256px] shrink-0 min-h-[1024px] bg-surface-sidebar border-r border-border-card flex flex-col p-s-24 gap-s-32" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Brand -->
+      <div class="flex items-center gap-s-12">
+        <div class="w-s-32 h-s-32 rounded bg-surface-raised border border-border-card flex items-center justify-center text-accent-text shrink-0" aria-hidden="true">
+          <i class="ph ph-graph text-lg"></i>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-2" class="font-title text-title-2 text-ink-primary">MuleTrace</span>
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Fraud operations</span>
+        </div>
+      </div>
+
+      <!-- 4 Navigation Items Only -->
+      <nav aria-label="Primary navigation" class="flex flex-col gap-s-4">
+        <a href="#" aria-current="page" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded bg-surface-raised text-accent-text font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-warning-circle text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Alerts</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-git-branch text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Trace a complaint</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-user-check text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Account review</span>
+        </a>
+        <a href="#" class="flex items-center gap-s-12 px-s-12 py-s-8 rounded text-ink-secondary hover:bg-surface-raised hover:text-ink-primary font-title text-title-4 transition-colors duration-color-opacity ease-color-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="ph ph-chart-line-up text-lg" aria-hidden="true"></i>
+          <span data-design-text-token="title-4">Model performance</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- 1184 px Content Area -->
+    <div class="flex-1 min-w-0 min-h-[1024px] bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- 64 px Top Bar -->
+      <header class="h-s-64 px-s-32 flex items-center justify-end shrink-0">
+        <span data-component-id="chip-demo" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-5">
+          <span data-design-text-token="caption-5">Demo: synthetic data</span>
+        </span>
+      </header>
+
+      <!-- Main Workspace (32 px padding) -->
+      <main class="flex-1 px-s-32 pb-s-32 flex flex-col gap-s-32">
+
+        <!-- Page Title -->
+        <div class="flex flex-col gap-s-4">
+          <h1 data-design-text-token="heading-5" class="font-heading text-heading-5 text-ink-primary text-balance">
+            Alerts
+          </h1>
+          <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+            Accounts scored as potential mule risk, highest first.
+          </p>
+        </div>
+
+        <!-- Row of 4 Stat Cards -->
+        <section aria-label="Operational summary" class="grid grid-cols-4 gap-s-16 items-stretch">
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Accounts monitored</span>
+            <span data-design-text-token="heading-3" class="font-heading text-heading-3 text-ink-primary tabular-nums">8,000</span>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Open alerts</span>
+            <span data-design-text-token="heading-3" class="font-heading text-heading-3 text-ink-primary tabular-nums">139</span>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">High risk</span>
+            <span data-design-text-token="heading-3" class="font-heading text-heading-3 text-ink-primary tabular-nums">41</span>
+          </article>
+
+          <article data-component-id="card-stat" data-component-type="card" data-component-variant="outlined" class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-8 h-full">
+            <span data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary">Cleared today</span>
+            <div class="flex items-baseline gap-s-12">
+              <span data-design-text-token="heading-3" class="font-heading text-heading-3 text-ink-primary tabular-nums">0</span>
+              <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">This session</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Filter Bar + Alerts Table -->
+        <section aria-label="Flagged accounts queue" class="flex flex-col gap-s-16">
+
+          <!-- Filter Bar -->
+          <div class="flex items-center justify-between gap-s-16">
+            <div class="flex items-center gap-s-12">
+              <div class="flex items-center gap-s-8">
+                <label for="filter-risk" data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary sr-only">Risk level</label>
+                <select id="filter-risk" aria-label="Risk level" class="bg-surface-raised border border-border-input text-ink-primary rounded pl-s-12 pr-s-32 py-s-8 font-body text-body-6 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                  <option value="all">Risk level: All</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-s-8">
+                <label for="filter-pattern" data-design-text-token="title-4" class="font-title text-title-4 text-ink-secondary sr-only">Pattern</label>
+                <select id="filter-pattern" aria-label="Pattern" class="bg-surface-raised border border-border-input text-ink-primary rounded pl-s-12 pr-s-32 py-s-8 font-body text-body-6 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                  <option value="all">Pattern: All</option>
+                  <option value="Fan in">Fan in</option>
+                  <option value="Fan out">Fan out</option>
+                  <option value="Rapid pass through">Rapid pass through</option>
+                  <option value="Layering">Layering</option>
+                  <option value="Money loop">Money loop</option>
+                  <option value="Shared device">Shared device</option>
+                  <option value="New account burst">New account burst</option>
+                </select>
+              </div>
+
+              <div class="flex items-center">
+                <label for="search-account-id" class="sr-only">Search account ID</label>
+                <input id="search-account-id" type="text" placeholder="Search account ID" class="w-[200px] bg-surface-raised border border-border-input text-ink-primary placeholder:text-ink-subtle rounded px-s-12 py-s-8 font-body text-body-6 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              </div>
+            </div>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-s-8 bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-raised active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface shrink-0">
+              <i class="ph ph-export text-base" aria-hidden="true"></i>
+              <span data-design-text-token="button-sm">Export queue</span>
+            </button>
+          </div>
+
+          <!-- Table Card (8 sample rows sorted by score) -->
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface-card border border-border-card rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-border-card bg-surface-card h-s-48">
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Account ID</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Risk score</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Risk level</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Pattern detected</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Top reason</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Connected</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle">
+                    <span data-design-text-token="caption-3">Last activity</span>
+                  </th>
+                  <th scope="col" class="px-s-12 font-caption text-caption-3 text-ink-subtle text-right">
+                    <span class="sr-only">Action</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body">
+                <!-- Row 1: HIGH 0.94 -->
+                <tr data-account="ACC004128" data-risk="high" data-pattern="Rapid pass through" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC004128</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 94%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.94</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3">
+                      <i class="ph ph-warning text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">High</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Rapid pass through</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Forwarded 96% of incoming money within 30 minutes
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">9</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 2: HIGH 0.89 -->
+                <tr data-account="ACC007315" data-risk="high" data-pattern="Fan in" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC007315</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 89%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.89</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3">
+                      <i class="ph ph-warning text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">High</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Fan in</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Received money from 14 different senders within 2 hours
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">16</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3: HIGH 0.83 -->
+                <tr data-account="ACC008914" data-risk="high" data-pattern="Shared device" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC008914</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-high rounded-full" style="width: 83%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.83</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3">
+                      <i class="ph ph-warning text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">High</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Shared device</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Shares a device with 2 other flagged accounts
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">7</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">17 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: MEDIUM 0.71 -->
+                <tr data-account="ACC002641" data-risk="medium" data-pattern="Fan out" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC002641</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 71%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.71</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-medium" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-medium font-caption text-caption-3">
+                      <i class="ph ph-minus-circle text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">Medium</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Fan out</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Split one incoming transfer across 6 new beneficiaries
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">11</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">16 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 5: MEDIUM 0.64 -->
+                <tr data-account="ACC009104" data-risk="medium" data-pattern="Layering" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC009104</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 64%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.64</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-medium" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-medium font-caption text-caption-3">
+                      <i class="ph ph-minus-circle text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">Medium</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Layering</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Routed funds through 4 intermediate accounts in one day
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">5</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">15 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: MEDIUM 0.58 -->
+                <tr data-account="ACC005823" data-risk="medium" data-pattern="New account burst" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC005823</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-medium rounded-full" style="width: 58%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.58</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-medium" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-medium font-caption text-caption-3">
+                      <i class="ph ph-minus-circle text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">Medium</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">New account burst</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Opened 12 days ago with 19 high value transfers
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">8</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">14 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 7: LOW 0.36 -->
+                <tr data-account="ACC003490" data-risk="low" data-pattern="Money loop" class="border-b border-border-card hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC003490</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-low rounded-full" style="width: 36%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.36</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3">
+                      <i class="ph ph-check-circle text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">Low</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Money loop</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Partial funds returned to sender through one linked account
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">3</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">12 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 8: LOW 0.24 -->
+                <tr data-account="ACC006112" data-risk="low" data-pattern="Fan out" class="hover:bg-surface-raised h-s-48 transition-colors duration-color-opacity ease-color-opacity">
+                  <td class="px-s-12">
+                    <span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC006112</span>
+                  </td>
+                  <td class="px-s-12">
+                    <div class="flex items-center gap-s-12 w-s-96">
+                      <div class="flex-1 h-s-8 bg-surface-chip rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-low rounded-full" style="width: 24%;"></div>
+                      </div>
+                      <span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">0.24</span>
+                    </div>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3">
+                      <i class="ph ph-check-circle text-sm" aria-hidden="true"></i>
+                      <span data-design-text-token="caption-3">Low</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-component-id="badge-pattern" data-component-type="badge" data-component-variant="status" class="inline-flex items-center rounded-full bg-surface-chip px-s-12 py-s-4 text-ink-secondary font-caption text-caption-3 whitespace-nowrap">
+                      <span data-design-text-token="caption-3">Fan out</span>
+                    </span>
+                  </td>
+                  <td class="px-s-12 max-w-[180px]">
+                    <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary truncate">
+                      Sent 4 small transfers to newly added UPI handles
+                    </p>
+                  </td>
+                  <td class="px-s-12">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary tabular-nums">4</span>
+                  </td>
+                  <td class="px-s-12 whitespace-nowrap">
+                    <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">10 Feb 2025</span>
+                  </td>
+                  <td class="px-s-12 text-right">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-4 font-button text-button-sm transition-colors duration-color-opacity ease-color-opacity hover:bg-surface-card active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                      <span data-design-text-token="button-sm">Review</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Alerts by pattern card -->
+        <section aria-label="Alerts by pattern">
+          <article class="bg-surface-card border border-border-card rounded-xl p-s-24 flex flex-col gap-s-24">
+            <h2 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary">Alerts by pattern</h2>
+
+            <div class="flex flex-col gap-s-12">
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">Rapid pass through</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 100%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">42</span>
+              </div>
+
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">Fan in</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 74%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">31</span>
+              </div>
+
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">Fan out</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 57%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">24</span>
+              </div>
+
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">Shared device</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 45%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">19</span>
+              </div>
+
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">Layering</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 33%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">14</span>
+              </div>
+
+              <div class="grid grid-cols-12 items-center gap-s-16">
+                <span data-design-text-token="body-5" class="col-span-3 font-body text-body-5 text-ink-secondary">New account burst</span>
+                <div class="col-span-8 h-s-12 bg-surface-chip rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 21%;"></div>
+                </div>
+                <span data-design-text-token="mono-body-semibold" class="col-span-1 font-mono text-mono-body-semibold text-ink-primary text-right tabular-nums">9</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </main>
+
+      <!-- Footer divided by 1 px rule line -->
+      <footer class="px-s-32 py-s-24 border-t border-border-card">
+        <p data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle text-pretty">
+          Alerts indicate potential risk for human review, not proof of wrongdoing.
+        </p>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const riskSelect = document.getElementById('filter-risk');
+      const patternSelect = document.getElementById('filter-pattern');
+      const searchInput = document.getElementById('search-account-id');
+      const rows = document.querySelectorAll('#alerts-table-body tr');
+
+      function applyFilters() {
+        const riskVal = riskSelect.value;
+        const patternVal = patternSelect.value;
+        const query = searchInput.value.trim().toLowerCase();
+
+        rows.forEach((row) => {
+          const rowRisk = row.getAttribute('data-risk');
+          const rowPattern = row.getAttribute('data-pattern');
+          const rowAccount = (row.getAttribute('data-account') || '').toLowerCase();
+
+          const matchesRisk = riskVal === 'all' || rowRisk === riskVal;
+          const matchesPattern = patternVal === 'all' || rowPattern === patternVal;
+          const matchesQuery = !query || rowAccount.includes(query);
+
+          row.hidden = !(matchesRisk && matchesPattern && matchesQuery);
+        });
+      }
+
+      riskSelect.addEventListener('change', applyFilters);
+      patternSelect.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+
+
+</body></html>

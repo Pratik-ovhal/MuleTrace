@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Component states — MuleTrace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#3AA6A0',
+        'on-primary': '#000000',
+        'accent-text': '#6CCFC8',
+        'surface-sidebar': '#000000',
+        'on-surface-sidebar': '#F5F5F5',
+        'surface': '#181818',
+        'on-surface': '#F5F5F5',
+        'surface-card': '#1F1F1F',
+        'on-surface-card': '#F5F5F5',
+        'surface-raised': '#272727',
+        'on-surface-raised': '#F5F5F5',
+        'surface-chip': '#313131',
+        'on-surface-chip': '#F5F5F5',
+        'surface-graph': '#131209',
+        'on-surface-graph': '#F5F5F5',
+        'border-card': '#313131',
+        'border-input': '#4A4A4A',
+        'ink-primary': '#F5F5F5',
+        'ink-secondary': '#C8C8C8',
+        'ink-subtle': '#8F8F8F',
+        'risk-high': '#FF6B6B',
+        'on-risk-high': '#000000',
+        'risk-medium': '#F5B544',
+        'on-risk-medium': '#000000',
+        'risk-low': '#5FD3A0',
+        'on-risk-low': '#000000',
+      },
+      borderRadius: {
+        'none': '0px',
+        'xs': '2px',
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        's-0': '0px',
+        's-2': '2px',
+        's-4': '4px',
+        's-8': '8px',
+        's-12': '12px',
+        's-16': '16px',
+        's-24': '24px',
+        's-32': '32px',
+        's-40': '40px',
+        's-48': '48px',
+        's-64': '64px',
+        's-80': '80px',
+        's-96': '96px',
+      },
+      fontFamily: {
+        'heading': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'button': ['"Manrope"', 'sans-serif'],
+        'caption': ['"Manrope"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'heading-3': ['36px', { lineHeight: '40px', fontWeight: '600' }],
+        'heading-3-mobile': ['32px', { lineHeight: '36px', fontWeight: '600' }],
+        'heading-5': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'heading-6': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-2': ['18px', { lineHeight: '28px', fontWeight: '500' }],
+        'title-3': ['16px', { lineHeight: '24px', fontWeight: '500' }],
+        'title-4': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-4': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-5': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'body-6': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'button-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'button-sm': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'caption-3': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'caption-5': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-body': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-body-semibold': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'mono-caption': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'position': '500ms',
+        'color-opacity': '300ms',
+      },
+      transitionDelay: {
+        'position': '0ms',
+        'color-opacity': '0ms',
+      },
+      transitionTimingFunction: {
+        'position': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'color-opacity': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink-primary font-body antialiased p-s-32">
+  <div class="max-w-[1216px] mx-auto flex flex-col gap-s-40">
+
+    <header class="flex flex-col gap-s-4 border-b border-border-card pb-s-24">
+      <h1 data-design-text-token="heading-5" class="font-heading text-heading-5 text-ink-primary">Component states</h1>
+      <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">
+        Master interactive states on the #181818 page surface.
+      </p>
+    </header>
+
+    <!-- Row 1: Primary Buttons -->
+    <section class="flex flex-col gap-s-16">
+      <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Primary button</h2>
+      <div class="flex flex-wrap items-end gap-s-24">
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Default</span>
+          <button type="button" class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-s-12 py-s-8 font-button text-button-sm">
+            <span data-design-text-token="button-sm">Trace</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Hover</span>
+          <button type="button" class="inline-flex items-center justify-center bg-accent-text text-on-primary rounded px-s-12 py-s-8 font-button text-button-sm">
+            <span data-design-text-token="button-sm">Trace</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Pressed</span>
+          <button type="button" class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-s-12 py-s-8 font-button text-button-sm scale-[0.98]">
+            <span data-design-text-token="button-sm">Trace</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Focus</span>
+          <button type="button" class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-s-12 py-s-8 font-button text-button-sm ring-2 ring-primary ring-offset-2 ring-offset-surface">
+            <span data-design-text-token="button-sm">Trace</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Disabled</span>
+          <button type="button" disabled class="inline-flex items-center justify-center bg-primary text-on-primary rounded px-s-12 py-s-8 font-button text-button-sm opacity-40 pointer-events-none">
+            <span data-design-text-token="button-sm">Trace</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Secondary Buttons -->
+    <section class="flex flex-col gap-s-16">
+      <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Secondary button</h2>
+      <div class="flex flex-wrap items-end gap-s-24">
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Default</span>
+          <button type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm">
+            <span data-design-text-token="button-sm">Review</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Hover</span>
+          <button type="button" class="inline-flex items-center justify-center bg-surface-raised border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm">
+            <span data-design-text-token="button-sm">Review</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Pressed</span>
+          <button type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm scale-[0.98]">
+            <span data-design-text-token="button-sm">Review</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Focus</span>
+          <button type="button" class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm ring-2 ring-primary ring-offset-2 ring-offset-surface">
+            <span data-design-text-token="button-sm">Review</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Disabled</span>
+          <button type="button" disabled class="inline-flex items-center justify-center bg-transparent border border-border-input text-ink-primary rounded px-s-12 py-s-8 font-button text-button-sm opacity-40 pointer-events-none">
+            <span data-design-text-token="button-sm">Review</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Text Input -->
+    <section class="flex flex-col gap-s-16">
+      <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Text input</h2>
+      <div class="grid grid-cols-4 gap-s-16 items-start">
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Default</span>
+          <div class="relative">
+            <i class="ph ph-magnifying-glass text-base text-ink-subtle absolute left-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input type="text" placeholder="For example ACC004128" readonly class="w-full bg-surface-raised border border-border-input rounded pl-s-40 pr-s-12 py-s-8 text-ink-primary placeholder:text-ink-subtle font-body text-body-6">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Focus</span>
+          <div class="relative">
+            <i class="ph ph-magnifying-glass text-base text-ink-subtle absolute left-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input type="text" placeholder="For example ACC004128" readonly class="w-full bg-surface-raised border border-primary ring-2 ring-primary rounded pl-s-40 pr-s-12 py-s-8 text-ink-primary placeholder:text-ink-subtle font-body text-body-6">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Filled</span>
+          <div class="relative">
+            <i class="ph ph-magnifying-glass text-base text-ink-subtle absolute left-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input type="text" value="ACC004128" readonly class="w-full bg-surface-raised border border-border-input rounded pl-s-40 pr-s-12 py-s-8 text-ink-primary font-mono text-mono-body">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Error</span>
+          <div class="relative">
+            <i class="ph ph-magnifying-glass text-base text-ink-subtle absolute left-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input type="text" value="ACC999999" readonly class="w-full bg-surface-raised border border-risk-high rounded pl-s-40 pr-s-40 py-s-8 text-ink-primary font-mono text-mono-body">
+            <i class="ph ph-warning text-base text-risk-high absolute right-s-12 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+          </div>
+          <span data-design-text-token="body-6" class="font-body text-body-6 text-risk-high">Account not found in the data. Check the ID and try again.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 4: Table Row States -->
+    <section class="flex flex-col gap-s-16">
+      <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Table row</h2>
+      <div class="bg-surface-card border border-border-card rounded-xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-border-card bg-surface-card h-s-48">
+              <th scope="col" class="px-s-16 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">State</span></th>
+              <th scope="col" class="w-s-48 px-s-16"><span class="sr-only">Select</span></th>
+              <th scope="col" class="px-s-16 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Transaction ID</span></th>
+              <th scope="col" class="px-s-16 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Date and time</span></th>
+              <th scope="col" class="px-s-16 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Counterparty</span></th>
+              <th scope="col" class="px-s-16 font-caption text-caption-3 text-ink-subtle"><span data-design-text-token="caption-3">Amount</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-b border-border-card bg-surface-card h-s-48">
+              <td class="px-s-16"><span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Default</span></td>
+              <td class="px-s-16"><input type="checkbox" aria-label="Default row checkbox" class="w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary"></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044619</span></td>
+              <td class="px-s-16"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 13:19</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC001904</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹1,44,100</span></td>
+            </tr>
+            <tr class="border-b border-border-card bg-surface-raised h-s-48">
+              <td class="px-s-16"><span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Hover</span></td>
+              <td class="px-s-16"><input type="checkbox" aria-label="Hover row checkbox" class="w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary"></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044581</span></td>
+              <td class="px-s-16"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 10:07</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-secondary">ACC002641</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹47,850</span></td>
+            </tr>
+            <tr aria-selected="true" class="bg-surface-raised h-s-48">
+              <td class="px-s-16"><span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Selected</span></td>
+              <td class="px-s-16"><input type="checkbox" checked aria-label="Selected row checkbox" class="w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary"></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">TXN000044643</span></td>
+              <td class="px-s-16"><span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary tabular-nums">18 Feb 2025, 13:42</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body" class="font-mono text-mono-body text-ink-primary">ACC005639</span></td>
+              <td class="px-s-16"><span data-design-text-token="mono-body-semibold" class="font-mono text-mono-body-semibold text-ink-primary tabular-nums">₹4,117</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Row 5: Hint Banner States -->
+    <section class="flex flex-col gap-s-16">
+      <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Hint banner</h2>
+      <div class="grid grid-cols-2 gap-s-16">
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">State 1 (Nothing selected)</span>
+          <div class="bg-surface-raised border border-primary rounded-xl p-s-16 flex items-center gap-s-16">
+            <div class="w-s-40 h-s-40 rounded bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="ph ph-check-square text-2xl"></i>
+            </div>
+            <div class="flex flex-col gap-s-4">
+              <h3 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary text-balance">
+                Check the box next to a transaction to see its money trail.
+              </h3>
+              <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+                Each row is one payment. The trail shows where that money went next.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-s-8">
+          <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">State 2 (Row selected)</span>
+          <div class="bg-surface-raised border border-risk-low rounded-xl p-s-16 flex items-center gap-s-16">
+            <div class="w-s-40 h-s-40 rounded bg-risk-low text-on-risk-low flex items-center justify-center shrink-0" aria-hidden="true">
+              <i class="ph ph-check text-2xl"></i>
+            </div>
+            <div class="flex flex-col gap-s-4">
+              <h3 data-design-text-token="heading-6" class="font-heading text-heading-6 text-ink-primary">
+                Showing money trail for <span class="font-mono">TXN000044643</span>
+              </h3>
+              <p data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary text-pretty">
+                Check another row to switch the trail, or uncheck to clear the selection.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 6 & 7: Risk Badges + Checkboxes -->
+    <section class="grid grid-cols-2 gap-s-24">
+      <div class="flex flex-col gap-s-16">
+        <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Risk badges</h2>
+        <div class="flex flex-wrap items-center gap-s-24">
+          <div class="flex flex-col items-start gap-s-8">
+            <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">High</span>
+            <span role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-high font-caption text-caption-3">
+              <i class="ph ph-warning text-sm" aria-hidden="true"></i>
+              <span data-design-text-token="caption-3">High</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col items-start gap-s-8">
+            <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Medium</span>
+            <span role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-medium font-caption text-caption-3">
+              <i class="ph ph-minus-circle text-sm" aria-hidden="true"></i>
+              <span data-design-text-token="caption-3">Medium</span>
+            </span>
+          </div>
+
+          <div class="flex flex-col items-start gap-s-8">
+            <span data-design-text-token="caption-5" class="font-caption text-caption-5 text-ink-subtle">Low</span>
+            <span role="status" class="inline-flex items-center gap-s-4 rounded-full bg-surface-raised border border-border-card px-s-12 py-s-4 text-risk-low font-caption text-caption-3">
+              <i class="ph ph-check-circle text-sm" aria-hidden="true"></i>
+              <span data-design-text-token="caption-3">Low</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-s-16">
+        <h2 data-design-text-token="title-3" class="font-title text-title-3 text-ink-primary">Checkbox</h2>
+        <div class="flex flex-wrap items-center gap-s-32">
+          <label class="inline-flex items-center gap-s-8 cursor-pointer">
+            <input type="checkbox" class="w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0">
+            <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-secondary">Unchecked</span>
+          </label>
+
+          <label class="inline-flex items-center gap-s-8 cursor-pointer">
+            <input type="checkbox" checked class="w-s-16 h-s-16 rounded-sm bg-surface-raised border-border-input text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0">
+            <span data-design-text-token="body-6" class="font-body text-body-6 text-ink-primary">Checked</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

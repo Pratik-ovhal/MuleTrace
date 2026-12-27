@@ -1,6 +1,66 @@
-"""Indian financial and metric formatting helpers for MuleTrace."""
+"""Display formatting helpers for MuleTrace (INR, dates, and hyphen-free labels)."""
 
 from __future__ import annotations
+
+import pandas as pd
+
+# Single internal-value -> display-label mapping (no hyphens in visible UI text).
+DISPLAY_LABELS: dict[str, str] = {
+    "rapid_pass_through": "Rapid pass through",
+    "rapid pass-through": "Rapid pass through",
+    "fan_in": "Fan in",
+    "fan-in": "Fan in",
+    "fan_out": "Fan out",
+    "fan-out": "Fan out",
+    "ring": "Money loop",
+    "money_loop": "Money loop",
+    "layering": "Layering",
+    "shared_device": "Shared device",
+    "new_account_burst": "New account burst",
+    "night_activity": "Night activity",
+    "round_amounts": "Round amounts",
+    "linked high-risk peers": "Linked high risk peers",
+    "linked_high_risk_peers": "Linked high risk peers",
+    "normal_activity": "Normal activity",
+    "elevated_activity": "Elevated activity",
+    "hard_negative_busy_shop": "Busy shops",
+    "hard_negative_payroll": "Employers paying many salaries",
+    "hard_negative_landlord_forward": "Landlords forwarding rent",
+    "hard_negative_family_device": "Family shared devices",
+    "false-alert rate": "False alert rate",
+    "false_alert_rate": "False alert rate",
+    "pr-auc": "PR AUC",
+    "pr_auc": "PR AUC",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+}
+
+
+def display_label(value: object) -> str:
+    """Map an internal pattern, metric, or status key to a clean display label (no hyphens)."""
+    raw = str(value or "").strip()
+    if not raw:
+        return ""
+    key = raw.lower()
+    if key in DISPLAY_LABELS:
+        return DISPLAY_LABELS[key]
+    return raw.replace("_", " ").replace("-", " ")
+
+
+def format_timestamp(value: object, include_time: bool = True) -> str:
+    """Format a timestamp string or datetime as '18 Feb 2025, 13:42' (display only)."""
+    if value is None or str(value).strip() == "":
+        return "—"
+    try:
+        dt = pd.to_datetime(value)
+        if pd.isna(dt):
+            return "—"
+        if include_time:
+            return dt.strftime("%d %b %Y, %H:%M")
+        return dt.strftime("%d %b %Y")
+    except Exception:
+        return str(value)
 
 
 def format_inr(amount: float | int, show_decimals: bool = False) -> str:
@@ -42,7 +102,7 @@ def format_pct(value: float, decimals: int = 2) -> str:
 
 
 def format_minutes(minutes: float) -> str:
-    """Human-readable duration for holding time / hop gap."""
+    """Human readable duration for holding time or hop gap."""
     m = float(minutes)
     if m >= 99999:
         return "—"
