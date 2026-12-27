@@ -55,6 +55,99 @@ def find_transaction(
     return cand.iloc[0]
 
 
+def list_account_transactions(
+    account_id: str,
+    transactions: pd.DataFrame,
+    scores: pd.DataFrame,
+    date_from: Optional[object] = None,
+    date_to: Optional[object] = None,
+    min_amount: Optional[float] = None,
+    max_amount: Optional[float] = None,
+    direction: str = "All",
+) -> pd.DataFrame:
+    """List all transactions involving `account_id`, matching optional filters, newest first.
+
+    Returns a DataFrame with columns:
+      txn_id, timestamp, direction, counterparty, amount_inr, channel,
+      counterparty_band, counterparty_score, to_account
+    """
+    out_cols = [
+        "txn_id",
+        "timestamp",
+        "direction",
+        "counterparty",
+        "amount_inr",
+        "channel",
+        "counterparty_band",
+        "counterparty_score",
+        "to_account",
+    ]
+    acc = str(account_id).strip().upper()
+    if not acc or transactions.empty:
+        return pd.DataFrame(columns=out_cols)
+
+    from_s = transactions["from_account"].astype(str).str.upper()
+    to_s = transactions["to_account"].astype(str).str.upper()
+
+    dir_norm = str(direction or "All").strip().capitalize()
+    if dir_norm == "Sent":
+        mask = from_s == acc
+    elif dir_norm == "Received":
+        mask = to_s == acc
+    else:
+        mask = (from_s == acc) | (to_s == acc)
+
+    sub = transactions.loc[mask].copy()
+    if sub.empty:
+        return pd.DataFrame(columns=out_cols)
+
+    if date_from is not None and str(date_from).strip():
+        start_ts = pd.to_datetime(date_from).normalize()
+        sub = sub[sub["timestamp"] >= start_ts]
+
+    if date_to is not None and str(date_to).strip():
+        end_ts = pd.to_datetime(date_to).normalize() + pd.Timedelta(days=1) - pd.Timedelta(seconds=1)
+        sub = sub[sub["timestamp"] <= end_ts]
+
+    if min_amount is not None:
+        sub = sub[sub["amount_inr"].astype(float) >= float(min_amount)]
+
+    if max_amount is not None:
+        sub = sub[sub["amount_inr"].astype(float) <= float(max_amount)]
+
+    if sub.empty:
+        return pd.DataFrame(columns=out_cols)
+
+    sub = sub.sort_values(["timestamp", "txn_id"], ascending=[False, False]).reset_index(drop=True)
+
+    is_sent = sub["from_account"].astype(str).str.upper() == acc
+    sub["direction"] = is_sent.map({True: "Sent", False: "Received"})
+    sub["counterparty"] = sub["to_account"].astype(str).where(is_sent, sub["from_account"].astype(str))
+
+    scr = scores[["account_id", "band", "final_score"]].copy()
+    scr["account_id"] = scr["account_id"].astype(str).str.upper()
+    band_map = scr.set_index("account_id")["band"].astype(str).str.upper().to_dict()
+    score_map = scr.set_index("account_id")["final_score"].astype(int).to_dict()
+
+    cp_upper = sub["counterparty"].astype(str).str.upper()
+    sub["counterparty_band"] = cp_upper.map(band_map).fillna("LOW")
+    sub["counterparty_score"] = cp_upper.map(score_map).fillna(0).astype(int)
+
+    return pd.DataFrame(
+        {
+            "txn_id": sub["txn_id"].astype(str),
+            "timestamp": sub["timestamp"].dt.strftime("%Y-%m-%d %H:%M:%S"),
+            "direction": sub["direction"].astype(str),
+            "counterparty": sub["counterparty"].astype(str),
+            "amount_inr": sub["amount_inr"].astype(float),
+            "channel": sub["channel"].astype(str),
+            "counterparty_band": sub["counterparty_band"].astype(str),
+            "counterparty_score": sub["counterparty_score"].astype(int),
+            "to_account": sub["to_account"].astype(str),
+        }
+    )
+
+
 def trace_money_trail(
     seed_txn: pd.Series,
     transactions: pd.DataFrame,

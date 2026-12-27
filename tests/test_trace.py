@@ -9,7 +9,7 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from muletrace.trace import find_transaction, trace_money_trail  # noqa: E402
+from muletrace.trace import find_transaction, list_account_transactions, trace_money_trail  # noqa: E402
 
 
 def test_trace_mule_chain_in_time_order_with_gaps():
@@ -114,3 +114,87 @@ def test_trace_caps_at_40_nodes():
     assert result["capped"] is True
     node_ids = {n["id"] for n in result["nodes"]}
     assert "DST59" in node_ids  # largest amount retained
+
+
+def test_list_account_transactions_filters_and_sorting():
+    txns = pd.DataFrame(
+        {
+            "txn_id": ["T1", "T2", "T3", "T4"],
+            "from_account": ["ACC1", "ACC2", "ACC1", "ACC1"],
+            "to_account": ["ACC2", "ACC1", "ACC3", "ACC4"],
+            "amount_inr": [500.0, 2000.0, 15000.0, 3000.0],
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-10 09:00:00",
+                    "2025-01-11 10:00:00",
+                    "2025-01-12 11:00:00",
+                    "2025-01-13 12:00:00",
+                ]
+            ),
+            "channel": ["UPI", "UPI", "IMPS", "UPI"],
+        }
+    )
+    scores = pd.DataFrame(
+        {
+            "account_id": ["ACC1", "ACC2", "ACC3", "ACC4"],
+            "final_score": [10, 82, 55, 12],
+            "band": ["LOW", "HIGH", "MEDIUM", "LOW"],
+            "flagged": [0, 1, 1, 0],
+        }
+    )
+
+    all_df = list_account_transactions("acc1", txns, scores)
+    assert list(all_df["txn_id"]) == ["T4", "T3", "T2", "T1"]  # newest first
+    assert all_df.loc[all_df["txn_id"] == "T2", "direction"].iloc[0] == "Received"
+    assert all_df.loc[all_df["txn_id"] == "T2", "counterparty_band"].iloc[0] == "HIGH"
+
+    sent_df = list_account_transactions("ACC1", txns, scores, direction="Sent")
+    assert list(sent_df["txn_id"]) == ["T4", "T3", "T1"]
+
+    amt_df = list_account_transactions("ACC1", txns, scores, min_amount=2500.0, max_amount=16000.0)
+    assert list(amt_df["txn_id"]) == ["T4", "T3"]
+
+    date_df = list_account_transactions("ACC1", txns, scores, date_from="2025-01-11", date_to="2025-01-12")
+    assert list(date_df["txn_id"]) == ["T3", "T2"]
+
+    empty_df = list_account_transactions("UNKNOWN", txns, scores)
+    assert empty_df.empty
+
+
+def test_two_transactions_same_account_give_different_graphs():
+    txns = pd.DataFrame(
+        {
+            "txn_id": ["S1", "S2", "O1", "O2"],
+            "from_account": ["VIC", "VIC", "A", "B"],
+            "to_account": ["A", "B", "A_NEXT", "B_NEXT"],
+            "amount_inr": [10000.0, 12000.0, 9000.0, 11000.0],
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-10 10:00:00",
+                    "2025-01-10 10:05:00",
+                    "2025-01-10 10:15:00",
+                    "2025-01-10 10:20:00",
+                ]
+            ),
+            "channel": ["UPI"] * 4,
+        }
+    )
+    scores = pd.DataFrame(
+        {
+            "account_id": ["VIC", "A", "B", "A_NEXT", "B_NEXT"],
+            "final_score": [5, 80, 75, 45, 50],
+            "band": ["LOW", "HIGH", "HIGH", "MEDIUM", "MEDIUM"],
+            "flagged": [0, 1, 1, 1, 1],
+        }
+    )
+
+    seed1 = find_transaction(txns, txn_id="S1")
+    seed2 = find_transaction(txns, txn_id="S2")
+    g1 = trace_money_trail(seed1, txns, scores)
+    g2 = trace_money_trail(seed2, txns, scores)
+
+    nodes1 = {n["id"] for n in g1["nodes"]}
+    nodes2 = {n["id"] for n in g2["nodes"]}
+    assert nodes1 == {"VIC", "A", "A_NEXT"}
+    assert nodes2 == {"VIC", "B", "B_NEXT"}
+    assert nodes1 != nodes2
