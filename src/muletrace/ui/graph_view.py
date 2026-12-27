@@ -15,7 +15,7 @@ from typing import Dict, List
 
 from pyvis.network import Network
 
-from muletrace.ui.formatting import format_inr
+from muletrace.ui.formatting import format_inr, format_minutes
 from muletrace.ui.theme import COLORS
 
 
@@ -39,7 +39,7 @@ def _node_style(node: Dict[str, object]) -> Dict[str, object]:
             "font": {"color": "#1E3A6E", "size": 12, "face": "Inter, sans-serif"},
             "borderWidth": 2.5,
             "size": 26,
-            "title": f"<b>{aid}</b><br>Victim (complaint source)<br>Hop 0",
+            "title": f"{aid}\nVictim (complaint source)\nHop 0",
         }
 
     suffix = "\nEnd of trail" if end_of_trail else ""
@@ -61,9 +61,9 @@ def _node_style(node: Dict[str, object]) -> Dict[str, object]:
         "borderWidth": 2 if band == "HIGH" else 1.5,
         "size": 24 if band == "HIGH" else 20,
         "title": (
-            f"<b>{aid}</b><br>"
-            f"Risk: {band.capitalize()} ({score}/100)<br>"
-            f"Hop: {hop}<br>"
+            f"{aid}\n"
+            f"Risk: {band.capitalize()} ({score}/100)\n"
+            f"Hop: {hop}\n"
             f"Status: {node.get('status_label', '')}"
         ),
     }
@@ -109,14 +109,14 @@ def build_trace_graph_html(trace_result: Dict[str, object], height_px: int = 440
         channel = str(edge.get("channel", "UPI"))
 
         amt_str = format_inr(amt)
-        gap_str = f"+{int(round(gap))}m"
+        gap_str = "+0m" if gap <= 0 else f"+{format_minutes(gap)}"
         is_seed = int(edge.get("hop", 1)) == 1
 
         net.add_edge(
             src,
             dst,
             label=f"{amt_str}\n{gap_str}",
-            title=f"<b>{tid}</b> ({channel})<br>{src} → {dst}<br>{amt_str}<br>{ts} ({gap_str})",
+            title=f"{tid} ({channel})\n{src} → {dst}\nAmount: {amt_str}\nTime: {ts} ({gap_str})",
             color={"color": COLORS["navy"] if is_seed or gap <= 60 else COLORS["outline"]},
             width=3 if is_seed else (2 if gap <= 60 else 1.5),
             arrows="to",
@@ -144,7 +144,7 @@ def build_trace_graph_html(trace_result: Dict[str, object], height_px: int = 440
             },
             font={"color": "#115E59", "size": 10, "face": "Source Code Pro, monospace", "bold": True},
             borderWidth=2,
-            title=f"<b>Shared Device {dev_id}</b><br>Linked accounts: {', '.join(accs)}",
+            title=f"Shared Device: {dev_id}\nLinked accounts: {', '.join(accs)}",
         )
         for aid in accs:
             net.add_edge(

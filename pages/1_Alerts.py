@@ -181,7 +181,7 @@ else:
             unsafe_allow_html=True,
         )
         if r_cols[7].button("Review", key=f"rev_{aid}", width="stretch"):
-            st.session_state["selected_review_account"] = aid
+            st.session_state["review_prefill_account"] = aid
             st.switch_page("pages/3_Account_Review.py")
 
         st.markdown('<div class="mt-rule"></div>', unsafe_allow_html=True)
