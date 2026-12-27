@@ -18,7 +18,7 @@ from muletrace.ui.data_cache import get_metrics
 from muletrace.ui.formatting import format_int, format_pct
 from muletrace.ui.theme import COLORS
 
-render_top_bar(search_key="perf_search")
+render_top_bar()
 
 metrics = get_metrics()
 split = dict(metrics["split"])

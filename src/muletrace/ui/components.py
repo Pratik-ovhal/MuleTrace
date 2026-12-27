@@ -126,23 +126,13 @@ def render_sidebar_footer(open_alerts_count: int | None = None) -> None:
         )
 
 
-def render_top_bar(search_key: str = "global_account_search") -> str:
-    """Render quiet top search bar and aligned synthetic-data status text."""
-    col_search, col_spacer, col_meta = st.columns([4, 3, 2], vertical_alignment="center")
-    with col_search:
-        query = st.text_input(
-            "Search account ID",
-            placeholder="Search account ID",
-            label_visibility="collapsed",
-            key=search_key,
-        )
-    with col_meta:
-        st.markdown(
-            f'<div class="mt-topbar-meta"><span class="mt-status-dot"></span>'
-            f'<span>{html.escape(config.SYNTHETIC_BADGE_TEXT)}</span></div>',
-            unsafe_allow_html=True,
-        )
-    return query.strip()
+def render_top_bar() -> None:
+    """Render minimal top bar with right-aligned synthetic-data status indicator."""
+    st.markdown(
+        f'<div class="mt-topbar-meta"><span class="mt-status-dot"></span>'
+        f'<span>{html.escape(config.SYNTHETIC_BADGE_TEXT)}</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_page_header(title: str, subtitle: str) -> None:

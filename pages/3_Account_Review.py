@@ -23,7 +23,7 @@ from muletrace.ui.transaction_trail import (
 )
 
 inject_green_form_button_css()
-render_top_bar(search_key="review_search")
+render_top_bar()
 
 accounts_df = get_accounts()
 scores_df = get_scores()

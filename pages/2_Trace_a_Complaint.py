@@ -19,7 +19,7 @@ from muletrace.ui.transaction_trail import (
 )
 
 inject_green_form_button_css()
-render_top_bar(search_key="trace_search")
+render_top_bar()
 
 accounts_df = get_accounts()
 valid_accounts = set(accounts_df["account_id"].astype(str).str.upper().tolist())

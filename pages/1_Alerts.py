@@ -21,7 +21,7 @@ from muletrace.ui.data_cache import get_features, get_frozen_config, get_reasons
 from muletrace.ui.formatting import format_int
 from muletrace.ui.theme import COLORS
 
-search_query = render_top_bar(search_key="alerts_search")
+render_top_bar()
 
 scores_df = get_scores()
 features_df = get_features()
@@ -81,7 +81,13 @@ st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 risk_options = ["All risk levels", "High (70–100)", "Medium (40–69)", "Low (<40)"]
 pattern_options = ["All patterns"] + sorted(flagged_df["top_pattern"].unique().tolist())
 
-f_col1, f_col2, f_col3, f_col4 = st.columns([2.2, 2.6, 2.0, 1.4], vertical_alignment="bottom")
+f_col0, f_col1, f_col2, f_col3, f_col4 = st.columns([2.4, 2.0, 2.4, 1.8, 1.2], vertical_alignment="bottom")
+with f_col0:
+    search_query = st.text_input(
+        "Account ID filter",
+        placeholder="e.g. ACC004128",
+        key="alerts_filter_account_id",
+    ).strip()
 with f_col1:
     selected_risk = st.selectbox("Risk level", risk_options, index=0)
 with f_col2:

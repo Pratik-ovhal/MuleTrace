@@ -180,8 +180,8 @@ def inject_theme() -> None:
         display: flex;
         justify-content: flex-end;
         align-items: center;
-        height: 40px;
         gap: 8px;
+        margin-bottom: 4px;
         font-size: 12px;
         color: {COLORS["text_muted"]};
         white-space: nowrap;
