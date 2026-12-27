@@ -1,6 +1,7 @@
-"""Stitch-aligned CSS theme injection for MuleTrace (PLAN.md Section 2 & DESIGN_NOTES.md).
+"""MuleTrace UI theme — calm, forensic ledger palette (zero external CDN calls).
 
-Uses local system font stacks so the app makes zero external network calls at runtime.
+Neutral Ink ramp with quiet hairline borders (8% ink), 4px spacing grid,
+weights 400/500/600 only, tabular figures, and one easing curve.
 """
 
 from __future__ import annotations
@@ -8,248 +9,313 @@ from __future__ import annotations
 import streamlit as st
 
 COLORS = {
-    "navy": "#12172B",
-    "on_navy": "#FFFFFF",
-    "sidebar_active": "#2B2F45",
-    "sidebar_muted": "#A6AAC4",
-    "action_green": "#1F8A3F",
-    "safe_container": "#E6F5EA",
-    "on_safe_container": "#003913",
-    "gold": "#C9A227",
-    "gold_container": "#FFEFCE",
-    "on_gold_container": "#3D2E00",
-    "risk_high": "#D9402B",
-    "risk_high_container": "#FFEDEA",
-    "on_risk_high_container": "#690005",
-    "risk_medium": "#E8A33D",
-    "risk_medium_container": "#FFF4DF",
-    "on_risk_medium_container": "#3D2E00",
-    "bg": "#F4F5F8",
+    # Navigation rail (deep slate-ink)
+    "navy": "#101522",
+    "navy_raised": "#1A2133",
+    "on_navy": "#EEF1F6",
+    "sidebar_muted": "#9099AD",
+    "sidebar_hairline": "rgba(238, 241, 246, 0.08)",
+    # Neutral light canvas & surfaces
+    "bg": "#F6F7F8",
     "surface": "#FFFFFF",
-    "surface_variant": "#F0F1F4",
-    "on_surface_variant": "#44474A",
-    "outline": "#75777A",
-    "outline_variant": "#E1E2E5",
-    "victim_fill": "#DBEAFE",
-    "victim_stroke": "#2563EB",
-    "device_fill": "#CCFBF1",
-    "device_stroke": "#0D9488",
+    "surface_variant": "#F0F2F5",
+    "hairline": "rgba(16, 21, 34, 0.08)",
+    "hairline_strong": "rgba(16, 21, 34, 0.14)",
+    # Three text roles
+    "text_primary": "#111827",
+    "text_secondary": "#4B5565",
+    "text_muted": "#6B7487",
+    # Brand accent & toned semantic colors
+    "action_green": "#1A7346",
+    "safe_container": "#ECF5F0",
+    "on_safe_container": "#145334",
+    "gold": "#9A7418",
+    "gold_container": "#FBF5E6",
+    "on_gold_container": "#61480B",
+    "risk_high": "#B9382C",
+    "risk_high_container": "#FBEFED",
+    "on_risk_high_container": "#7A2018",
+    "risk_medium": "#B87514",
+    "risk_medium_container": "#FDF5E7",
+    "on_risk_medium_container": "#6E450A",
+    # Graph roles
+    "outline": "#7A8396",
+    "outline_variant": "#E3E6EC",
+    "victim_fill": "#EBF2FC",
+    "victim_stroke": "#2C5FB8",
+    "device_fill": "#E9F6F5",
+    "device_stroke": "#167A73",
+    # Backwards-compat aliases used across modules
+    "on_navy_alias": "#FFFFFF",
+    "sidebar_active": "#1A2133",
+    "on_surface_variant": "#4B5565",
 }
 
 
 def inject_theme() -> None:
-    """Inject custom CSS matching the Google Stitch MuleTrace design system."""
+    """Inject refined, calm CSS into Streamlit."""
     css = f"""
     <style>
-    /* Global canvas & typography */
+    /* Global reset & typography */
     html, body, [class*="css"] {{
         font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        color: {COLORS["navy"]};
+        color: {COLORS["text_primary"]};
+        -webkit-font-smoothing: antialiased;
     }}
     .stApp {{
         background-color: {COLORS["bg"]};
     }}
     .block-container {{
-        padding-top: 1.25rem;
-        padding-bottom: 1.5rem;
-        padding-left: 1.75rem;
-        padding-right: 1.75rem;
-        max-width: 1440px;
+        padding: 20px 28px 28px 28px;
+        max-width: 1480px;
     }}
     header[data-testid="stHeader"] {{
         background: transparent;
-        height: 2.2rem;
+        height: 36px;
     }}
     code, .mt-mono {{
         font-family: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-variant-numeric: tabular-nums;
     }}
 
-    /* Persistent deep navy sidebar */
+    /* Quiet deep slate-ink sidebar */
     section[data-testid="stSidebar"] {{
         background-color: {COLORS["navy"]};
-        border-right: 1px solid {COLORS["sidebar_active"]};
-        width: 250px !important;
-        min-width: 250px !important;
+        border-right: 1px solid {COLORS["sidebar_hairline"]};
+        width: 248px !important;
+        min-width: 248px !important;
     }}
-    section[data-testid="stSidebar"] * {{
-        color: {COLORS["on_navy"]};
+    section[data-testid="stSidebar"] > div:first-child {{
+        padding: 16px 12px;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarNav"] {{
+        padding-top: 4px;
     }}
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {{
         border-radius: 8px;
-        margin: 2px 8px;
+        margin: 2px 0;
         padding: 8px 12px;
-        color: {COLORS["sidebar_muted"]} !important;
-        transition: background-color 100ms ease-out;
+        min-height: 36px;
+        transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                    color 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }}
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {{
         color: {COLORS["sidebar_muted"]} !important;
-        font-weight: 600;
+        font-weight: 500;
         font-size: 14px;
+        line-height: 20px;
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] svg {{
+        color: {COLORS["sidebar_muted"]} !important;
+        width: 16px;
+        height: 16px;
     }}
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover {{
-        background-color: {COLORS["sidebar_active"]};
+        background-color: rgba(238, 241, 246, 0.05);
+    }}
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover span {{
+        color: {COLORS["on_navy"]} !important;
     }}
     section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {{
-        background-color: {COLORS["sidebar_active"]};
+        background-color: {COLORS["navy_raised"]};
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }}
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span {{
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span,
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] svg {{
         color: {COLORS["on_navy"]} !important;
     }}
     section[data-testid="stSidebar"] hr {{
-        border-color: {COLORS["sidebar_active"]};
+        border-color: {COLORS["sidebar_hairline"]};
     }}
 
-    /* Sidebar brand block */
+    /* Brand lockup */
     .mt-brand {{
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 6px 8px 14px 8px;
-        border-bottom: 1px solid {COLORS["sidebar_active"]};
-        margin-bottom: 10px;
-    }}
-    .mt-brand-icon {{
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        background: {COLORS["sidebar_active"]};
-        color: {COLORS["gold"]} !important;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 16px;
-        flex-shrink: 0;
+        padding: 4px 8px 16px 8px;
+        border-bottom: 1px solid {COLORS["sidebar_hairline"]};
+        margin-bottom: 12px;
     }}
     .mt-brand-title {{
-        font-size: 18px;
-        font-weight: 700;
+        font-size: 16px;
+        font-weight: 600;
         line-height: 1.15;
+        letter-spacing: -0.01em;
         color: {COLORS["on_navy"]};
     }}
     .mt-brand-sub {{
         font-size: 12px;
-        font-weight: 500;
-        color: {COLORS["sidebar_muted"]} !important;
+        font-weight: 400;
+        color: {COLORS["sidebar_muted"]};
+        line-height: 16px;
     }}
     .mt-sidebar-footer {{
         margin-top: 24px;
-        padding: 12px 8px 0 8px;
-        border-top: 1px solid {COLORS["sidebar_active"]};
+        padding: 16px 8px 0 8px;
+        border-top: 1px solid {COLORS["sidebar_hairline"]};
         font-size: 12px;
-        line-height: 1.45;
+        line-height: 18px;
+        color: {COLORS["sidebar_muted"]};
     }}
-    .mt-sidebar-footer .muted {{
-        color: {COLORS["sidebar_muted"]} !important;
+    .mt-sidebar-count {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0 12px 0;
+        margin-bottom: 8px;
+        border-bottom: 1px solid {COLORS["sidebar_hairline"]};
+        font-size: 12px;
+        color: {COLORS["sidebar_muted"]};
+    }}
+    .mt-sidebar-count strong {{
+        font-family: "Source Code Pro", ui-monospace, monospace;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: {COLORS["on_navy"]};
     }}
 
-    /* Top bar pill */
-    .mt-synth-pill {{
-        display: inline-flex;
+    /* Quiet top bar metadata */
+    .mt-topbar-meta {{
+        display: flex;
+        justify-content: flex-end;
         align-items: center;
-        gap: 7px;
-        background: {COLORS["surface_variant"]};
-        border: 1px solid {COLORS["outline_variant"]};
-        border-radius: 9999px;
-        padding: 5px 12px;
+        height: 40px;
+        gap: 8px;
         font-size: 12px;
-        font-weight: 600;
-        color: {COLORS["on_surface_variant"]};
+        color: {COLORS["text_muted"]};
         white-space: nowrap;
-        float: right;
-        margin-top: 4px;
     }}
-    .mt-dot-green {{
-        width: 8px;
-        height: 8px;
+    .mt-status-dot {{
+        width: 6px;
+        height: 6px;
         border-radius: 9999px;
         background: {COLORS["action_green"]};
         display: inline-block;
+        flex-shrink: 0;
     }}
 
-    /* Headings */
+    /* Page headings — hierarchy by size & color, not heavy bold */
     .mt-page-title {{
-        font-size: 26px;
-        font-weight: 700;
-        letter-spacing: -0.3px;
-        color: {COLORS["navy"]};
-        margin: 0 0 2px 0;
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: {COLORS["text_primary"]};
+        margin: 8px 0 4px 0;
     }}
     .mt-page-sub {{
         font-size: 14px;
-        color: {COLORS["on_surface_variant"]};
-        margin: 0 0 14px 0;
+        font-weight: 400;
+        line-height: 20px;
+        color: {COLORS["text_secondary"]};
+        margin: 0 0 20px 0;
+    }}
+    .mt-section-head {{
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 20px 0 12px 0;
+        gap: 12px;
+    }}
+    .mt-section-title {{
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 22px;
+        color: {COLORS["text_primary"]};
+    }}
+    .mt-section-meta {{
+        font-size: 12px;
+        font-weight: 400;
+        color: {COLORS["text_muted"]};
+        font-variant-numeric: tabular-nums;
     }}
 
-    /* Cards */
+    /* Surfaces — quiet hairline border, tiny neutral shadow */
     .mt-card {{
         background: {COLORS["surface"]};
-        border: 1px solid {COLORS["outline_variant"]};
-        border-radius: 8px;
-        padding: 16px;
-        box-shadow: 0 1px 2px rgba(18, 23, 43, 0.04);
+        border: 1px solid {COLORS["hairline"]};
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 2px rgba(16, 21, 34, 0.04);
         margin-bottom: 12px;
+    }}
+    .mt-stat-card {{
+        background: {COLORS["surface"]};
+        border: 1px solid {COLORS["hairline"]};
+        border-radius: 12px;
+        padding: 16px 20px;
+        box-shadow: 0 1px 2px rgba(16, 21, 34, 0.03);
+        min-height: 108px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }}
     .mt-stat-label {{
         font-size: 12px;
-        font-weight: 600;
-        color: {COLORS["on_surface_variant"]};
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-bottom: 6px;
+        font-weight: 500;
+        line-height: 16px;
+        color: {COLORS["text_muted"]};
+        margin-bottom: 8px;
     }}
     .mt-stat-value {{
-        font-size: 32px;
-        font-weight: 700;
-        line-height: 1.15;
-        color: {COLORS["navy"]};
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: {COLORS["text_primary"]};
         font-variant-numeric: tabular-nums;
         margin-bottom: 4px;
     }}
     .mt-stat-sub {{
-        font-size: 13px;
-        color: {COLORS["on_surface_variant"]};
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 16px;
+        color: {COLORS["text_muted"]};
     }}
 
-    /* Risk badges (color + text + optional score) */
-    .mt-badge {{
+    /* Quiet semantic tags — dot + text, no thick borders */
+    .mt-risk {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }}
+    .mt-risk-dot {{
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        flex-shrink: 0;
+    }}
+    .mt-risk-high {{
+        background: {COLORS["risk_high_container"]};
+        color: {COLORS["on_risk_high_container"]};
+    }}
+    .mt-risk-medium {{
+        background: {COLORS["risk_medium_container"]};
+        color: {COLORS["on_risk_medium_container"]};
+    }}
+    .mt-risk-low {{
+        background: {COLORS["safe_container"]};
+        color: {COLORS["on_safe_container"]};
+    }}
+    .mt-tag-muted {{
         display: inline-flex;
         align-items: center;
         padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 12px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-        border: 1px solid transparent;
-    }}
-    .mt-badge-high {{
-        background: {COLORS["risk_high_container"]};
-        color: {COLORS["on_risk_high_container"]};
-        border-color: {COLORS["risk_high"]};
-    }}
-    .mt-badge-medium {{
-        background: {COLORS["risk_medium_container"]};
-        color: {COLORS["on_risk_medium_container"]};
-        border-color: {COLORS["risk_medium"]};
-    }}
-    .mt-badge-low {{
-        background: {COLORS["safe_container"]};
-        color: {COLORS["on_safe_container"]};
-        border-color: {COLORS["action_green"]};
-    }}
-    .mt-badge-neutral {{
+        border-radius: 6px;
         background: {COLORS["surface_variant"]};
-        color: {COLORS["navy"]};
-        border-color: {COLORS["outline_variant"]};
-        border-radius: 9999px;
-    }}
-    .mt-badge-gold {{
-        background: {COLORS["gold_container"]};
-        color: {COLORS["on_gold_container"]};
-        border-color: {COLORS["gold"]};
-        border-radius: 9999px;
+        color: {COLORS["text_secondary"]};
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        white-space: nowrap;
     }}
 
     /* Horizontal score bar */
@@ -259,8 +325,8 @@ def inject_theme() -> None:
         gap: 8px;
     }}
     .mt-bar-track {{
-        width: 72px;
-        height: 8px;
+        width: 64px;
+        height: 4px;
         border-radius: 9999px;
         background: {COLORS["surface_variant"]};
         overflow: hidden;
@@ -271,7 +337,7 @@ def inject_theme() -> None:
         border-radius: 9999px;
     }}
 
-    /* Clean alert/review tables */
+    /* Crisp ledger tables */
     .mt-table {{
         width: 100%;
         border-collapse: collapse;
@@ -279,22 +345,24 @@ def inject_theme() -> None:
     }}
     .mt-table th {{
         text-align: left;
-        padding: 10px 12px;
-        background: {COLORS["surface_variant"]};
-        color: {COLORS["on_surface_variant"]};
+        padding: 8px 12px;
+        color: {COLORS["text_muted"]};
         font-size: 12px;
-        font-weight: 600;
-        border-bottom: 1px solid {COLORS["outline_variant"]};
+        font-weight: 500;
+        border-bottom: 1px solid {COLORS["hairline_strong"]};
         white-space: nowrap;
     }}
     .mt-table td {{
-        padding: 10px 12px;
-        border-bottom: 1px solid {COLORS["outline_variant"]};
-        color: {COLORS["navy"]};
+        padding: 12px 12px;
+        border-bottom: 1px solid {COLORS["hairline"]};
+        color: {COLORS["text_primary"]};
         vertical-align: middle;
     }}
-    .mt-table tr:hover td {{
-        background: #F8F9FB;
+    .mt-table tbody tr:last-child td {{
+        border-bottom: none;
+    }}
+    .mt-table tbody tr:hover td {{
+        background: {COLORS["bg"]};
     }}
 
     /* Reason list */
@@ -304,51 +372,103 @@ def inject_theme() -> None:
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
     }}
     .mt-reason-item {{
         display: flex;
         align-items: flex-start;
-        gap: 8px;
-        font-size: 13.5px;
-        line-height: 1.4;
-        color: {COLORS["navy"]};
+        gap: 10px;
+        font-size: 13px;
+        line-height: 20px;
+        color: {COLORS["text_primary"]};
     }}
     .mt-reason-dot {{
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
         border-radius: 9999px;
-        margin-top: 5px;
+        margin-top: 7px;
         flex-shrink: 0;
     }}
 
-    /* Mandatory footer */
+    /* Ledger row separator */
+    .mt-rule {{
+        height: 1px;
+        background: {COLORS["hairline"]};
+        margin: 0;
+    }}
+
+    /* Mandatory compliance footer */
     .mt-footer {{
-        margin-top: 28px;
-        padding: 12px 16px;
-        background: {COLORS["surface"]};
-        border-top: 1px solid {COLORS["outline_variant"]};
-        border-radius: 0 0 8px 8px;
+        margin-top: 32px;
+        padding: 16px 0 0 0;
+        border-top: 1px solid {COLORS["hairline"]};
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         gap: 8px;
-        font-size: 12.5px;
-        color: {COLORS["on_surface_variant"]};
+        font-size: 12px;
+        color: {COLORS["text_muted"]};
     }}
 
-    /* Primary action button styling */
-    div.stButton > button[kind="primary"] {{
-        background-color: {COLORS["action_green"]};
-        border-color: {COLORS["action_green"]};
-        color: #FFFFFF;
-        font-weight: 600;
+    /* Streamlit native controls polish */
+    div[data-testid="stTextInput"] input {{
         border-radius: 8px;
+        border-color: {COLORS["hairline_strong"]};
+        background-color: {COLORS["surface"]};
+        font-size: 13px;
+        min-height: 36px;
+    }}
+    div[data-testid="stTextInput"] input:focus {{
+        border-color: {COLORS["navy"]};
+        box-shadow: 0 0 0 1px {COLORS["navy"]};
+    }}
+    div.stButton > button {{
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        min-height: 36px;
+        padding: 0 14px;
+        transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                    border-color 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+    }}
+    div.stButton > button:active {{
+        transform: scale(0.98);
+    }}
+    div.stButton > button[kind="primary"] {{
+        background-color: {COLORS["navy"]};
+        border-color: {COLORS["navy"]};
+        color: #FFFFFF;
+    }}
+    div.stButton > button[kind="primary"]:hover {{
+        background-color: #1E273B;
+        border-color: #1E273B;
     }}
     div.stButton > button[kind="secondary"] {{
+        background-color: {COLORS["surface"]};
+        border-color: {COLORS["hairline_strong"]};
+        color: {COLORS["text_primary"]};
+    }}
+    div.stButton > button[kind="secondary"]:hover {{
+        background-color: {COLORS["surface_variant"]};
+    }}
+    div[data-testid="stDownloadButton"] > button {{
         border-radius: 8px;
-        border-color: {COLORS["outline_variant"]};
-        font-weight: 600;
+        font-size: 13px;
+        font-weight: 500;
+        min-height: 36px;
+        background-color: {COLORS["surface"]};
+        border-color: {COLORS["hairline_strong"]};
+        color: {COLORS["text_primary"]};
+    }}
+    div[data-testid="stDownloadButton"] > button:hover {{
+        background-color: {COLORS["surface_variant"]};
+    }}
+    div[data-testid="stForm"] {{
+        background: {COLORS["surface"]};
+        border: 1px solid {COLORS["hairline"]};
+        border-radius: 12px;
+        padding: 16px;
     }}
     </style>
     """

@@ -30,39 +30,39 @@ def _node_style(node: Dict[str, object]) -> Dict[str, object]:
 
     if role == "victim":
         return {
-            "label": f"VICTIM\n{aid}",
+            "label": f"Victim\n{aid}",
             "color": {
                 "background": COLORS["victim_fill"],
                 "border": COLORS["victim_stroke"],
-                "highlight": {"background": "#BFDBFE", "border": "#1D4ED8"},
+                "highlight": {"background": "#DCE9FB", "border": "#1D4D9C"},
             },
-            "font": {"color": "#1E3A8A", "size": 12, "face": "Inter, sans-serif", "bold": True},
-            "borderWidth": 3,
-            "size": 28,
+            "font": {"color": "#1E3A6E", "size": 12, "face": "Inter, sans-serif"},
+            "borderWidth": 2.5,
+            "size": 26,
             "title": f"<b>{aid}</b><br>Victim (complaint source)<br>Hop 0",
         }
 
-    suffix = "\n[End of trail]" if end_of_trail else ""
+    suffix = "\nEnd of trail" if end_of_trail else ""
     if band == "HIGH":
         bg, border, fg = COLORS["risk_high_container"], COLORS["risk_high"], COLORS["on_risk_high_container"]
     elif band == "MEDIUM":
         bg, border, fg = COLORS["risk_medium_container"], COLORS["risk_medium"], COLORS["on_risk_medium_container"]
     else:
-        bg, border, fg = COLORS["surface_variant"], COLORS["outline"], COLORS["navy"]
+        bg, border, fg = COLORS["surface_variant"], COLORS["outline"], COLORS["text_primary"]
 
     return {
-        "label": f"{aid}\n{band} · {score}{suffix}",
+        "label": f"{aid}\n{band.capitalize()} · {score}{suffix}",
         "color": {
             "background": bg,
             "border": border,
             "highlight": {"background": bg, "border": COLORS["navy"]},
         },
         "font": {"color": fg, "size": 11, "face": "Inter, sans-serif"},
-        "borderWidth": 3 if band == "HIGH" else 2,
-        "size": 25 if band == "HIGH" else 22,
+        "borderWidth": 2 if band == "HIGH" else 1.5,
+        "size": 24 if band == "HIGH" else 20,
         "title": (
             f"<b>{aid}</b><br>"
-            f"Risk: {band} ({score}/100)<br>"
+            f"Risk: {band.capitalize()} ({score}/100)<br>"
             f"Hop: {hop}<br>"
             f"Status: {node.get('status_label', '')}"
         ),
@@ -75,8 +75,8 @@ def build_trace_graph_html(trace_result: Dict[str, object], height_px: int = 440
         height=f"{height_px}px",
         width="100%",
         directed=True,
-        bgcolor=COLORS["bg"],
-        font_color=COLORS["navy"],
+        bgcolor=COLORS["surface"],
+        font_color=COLORS["text_primary"],
         cdn_resources="in_line",
     )
 

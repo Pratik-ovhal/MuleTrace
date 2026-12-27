@@ -1,4 +1,4 @@
-"""Trace a Complaint page — hero reactive money-trail screen (PLAN.md Step 2.3)."""
+"""Trace a Complaint page — hero reactive money-trail screen."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from muletrace.ui.components import (
     render_footer,
     render_page_header,
     render_reason_list,
+    render_section_head,
     render_top_bar,
     risk_badge_html,
 )
@@ -27,10 +28,8 @@ from muletrace.ui.formatting import format_inr, format_minutes
 from muletrace.ui.graph_view import build_trace_graph_html
 from muletrace.ui.theme import COLORS
 
-# Top bar search
 top_search = render_top_bar(search_key="trace_search")
 
-# Load cached real data (no labels)
 transactions_df = get_transactions()
 scores_df = get_scores()
 devices_df = get_devices()
@@ -39,7 +38,7 @@ features_df = get_features()
 feat_lookup = features_df.set_index(features_df["account_id"].astype(str))
 score_lookup = scores_df.set_index(scores_df["account_id"].astype(str))
 
-# Dynamically pick a real default complaint transaction (never hardcoded metrics)
+
 @st.cache_data(show_spinner=False)
 def _default_seed_txn_id() -> str:
     top_accs = scores_df.sort_values("final_score", ascending=False).head(10)["account_id"].tolist()
@@ -54,7 +53,6 @@ def _default_seed_txn_id() -> str:
 default_txn_id = _default_seed_txn_id()
 default_row = find_transaction(transactions_df, txn_id=default_txn_id)
 
-# Initialize session state for active trace & selected node
 if "trace_result" not in st.session_state:
     if default_row is not None:
         st.session_state["trace_result"] = trace_money_trail(
@@ -65,41 +63,36 @@ if "trace_result" not in st.session_state:
         st.session_state["trace_result"] = None
         st.session_state["trace_selected_acc"] = None
 
-# Header row with dynamic complaint reference derived from active txn_id
 active_trace = st.session_state.get("trace_result")
-ref_label = (
-    f"Ref: {active_trace['seed_txn']['txn_id']}" if active_trace else "No active trace"
-)
+ref_label = str(active_trace["seed_txn"]["txn_id"]) if active_trace else "None"
 
-h_left, h_right = st.columns([6, 2])
+h_left, h_right = st.columns([6.5, 2], vertical_alignment="bottom")
 with h_left:
     render_page_header(
-        "Trace a Complaint",
-        "Follow reported funds across connected accounts and shared device links for human review.",
+        "Trace a complaint",
+        "Follow reported funds across onward hops and shared device links",
     )
 with h_right:
     st.markdown(
-        f'<div style="text-align:right;margin-top:12px;">'
-        f'<span class="mt-card" style="display:inline-block;padding:6px 12px;margin:0;font-size:12px;">'
-        f'<strong>{html.escape(ref_label)}</strong></span></div>',
+        f'<div style="text-align:right;margin-bottom:22px;font-size:12px;color:{COLORS["text_muted"]};">'
+        f'Reference <span class="mt-mono" style="color:{COLORS["text_primary"]};font-weight:500;">{html.escape(ref_label)}</span>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
-# 3-Column Investigation Workspace (3 / 6 / 3 ratio matching Stitch design)
-col_left, col_center, col_right = st.columns([2.9, 6.2, 2.9], gap="medium")
+col_left, col_center, col_right = st.columns([2.8, 6.4, 2.8], gap="medium")
 
-# ---------------- LEFT PANEL: Victim Complaint Form + Accounts in Trail ----------------
+# LEFT PANEL
 with col_left:
     st.markdown(
-        f'<div style="font-size:17px;font-weight:600;color:{COLORS["navy"]};margin-bottom:6px;">'
-        f'Victim complaint</div>',
+        f'<div style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};margin-bottom:8px;">Complaint input</div>',
         unsafe_allow_html=True,
     )
     with st.form("complaint_trace_form"):
         txn_id_input = st.text_input(
             "Transaction ID",
             value=default_txn_id,
-            help="Leave blank to search by victim account, amount, and date below.",
+            help="Leave blank to search by victim account, amount, and date",
         )
         victim_input = st.text_input(
             "Victim account ID",
@@ -112,7 +105,7 @@ with col_left:
             step=500.0,
         )
         date_input = st.text_input(
-            "Date and time (optional)",
+            "Date and time",
             value=str(default_row["timestamp"]) if default_row is not None else "",
         )
         submitted = st.form_submit_button("Trace the money", type="primary", width="stretch")
@@ -127,31 +120,20 @@ with col_left:
             timestamp=date_input.strip() or None,
         )
         if seed is None:
-            st.error("No matching transaction found. Check the Transaction ID or Victim account ID.")
+            st.error("No matching transaction found")
         else:
             result = trace_money_trail(seed, transactions_df, scores_df, devices=devices_df)
-            elapsed_ms = (time.perf_counter() - t0) * 1000.0
-            result["trace_ms"] = round(elapsed_ms, 1)
+            result["trace_ms"] = round((time.perf_counter() - t0) * 1000.0, 1)
             st.session_state["trace_result"] = result
             st.session_state["trace_selected_acc"] = str(seed["to_account"])
             active_trace = result
 
-    # Accounts in the trail list
     if active_trace:
         nodes = active_trace["nodes"]
-        st.markdown(
-            f"""
-            <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px 0;">
-                <span style="font-size:16px;font-weight:600;color:{COLORS['navy']};">Accounts in the trail</span>
-                <span class="mt-badge mt-badge-neutral">{len(nodes)}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_section_head("Accounts in trail", str(len(nodes)))
         if active_trace.get("capped"):
-            st.caption("Showing top 40 accounts by largest transfer amounts.")
+            st.caption("Capped at 40 accounts by largest transfer amount")
 
-        # Selectable list sorted by hop then risk score descending
         trail_nodes = sorted(
             [n for n in nodes if n["role"] != "victim"],
             key=lambda n: (int(n["hop"]), -int(n["final_score"])),
@@ -168,11 +150,9 @@ with col_left:
         for node in trail_nodes[:12]:
             aid = str(node["id"])
             score = int(node["final_score"])
-            band = str(node["band"])
+            band = str(node["band"]).capitalize()
             hop = int(node["hop"])
-            end_tag = " · End" if node.get("end_of_trail") else ""
-            is_sel = aid == current_sel
-            btn_label = f"{aid}  |  Hop {hop}{end_tag}  ·  {band} {score}"
+            btn_label = f"{aid} · Hop {hop} · {band} {score}"
             if st.button(
                 btn_label,
                 key=f"trail_btn_{aid}",
@@ -184,7 +164,7 @@ with col_left:
 
         if len(trail_nodes) > 12:
             pick = st.selectbox(
-                "Inspect other traced accounts",
+                "Other traced accounts",
                 options=acc_options,
                 index=acc_options.index(current_sel) if current_sel in acc_options else 0,
             )
@@ -192,62 +172,49 @@ with col_left:
                 st.session_state["trace_selected_acc"] = pick
                 st.rerun()
 
-# ---------------- CENTER PANEL: PyVis Graph + Legend + Timeline ----------------
+# CENTER PANEL — primary visual moment
 with col_center:
     if not active_trace:
-        st.info("Enter a transaction ID or victim complaint details and click **Trace the money**.")
+        st.info("Enter a transaction ID and select Trace the money")
     else:
         n_nodes = len(active_trace["nodes"])
         n_edges = len(active_trace["edges"])
         n_dev = len(active_trace["shared_devices"])
-        trace_ms = active_trace.get("trace_ms")
-        meta_txt = f"{n_nodes} accounts · {n_edges} transfers · {n_dev} shared device(s)"
-        if trace_ms is not None:
-            meta_txt += f" · traced in {trace_ms:.0f} ms"
+        meta_txt = f"{n_nodes} accounts · {n_edges} transfers · {n_dev} shared devices"
+        if active_trace.get("trace_ms") is not None:
+            meta_txt += f" · {active_trace['trace_ms']:.0f} ms"
 
         st.markdown(
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">'
+            f'<span style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};">Money trail network</span>'
+            f'<span style="font-size:12px;color:{COLORS["text_muted"]};">{html.escape(meta_txt)}</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
+        with st.spinner("Rendering network graph"):
+            graph_html = build_trace_graph_html(active_trace, height_px=440)
+            components.html(graph_html, height=452, scrolling=False)
+
+        # Quiet inline legend
+        st.markdown(
             f"""
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-                <span style="font-size:17px;font-weight:600;color:{COLORS['navy']};">Money Trail Network</span>
-                <span style="font-size:12px;color:{COLORS['on_surface_variant']};">{html.escape(meta_txt)}</span>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;padding:10px 4px;font-size:12px;color:{COLORS['text_secondary']};border-bottom:1px solid {COLORS['hairline']};">
+                <span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS['victim_stroke']};margin-right:6px;"></span>Victim</span>
+                <span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS['risk_high']};margin-right:6px;"></span>High risk (70–100)</span>
+                <span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS['risk_medium']};margin-right:6px;"></span>Medium risk (40–69)</span>
+                <span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS['outline']};margin-right:6px;"></span>Low (&lt;40)</span>
+                <span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:{COLORS['device_stroke']};margin-right:6px;"></span>Shared device</span>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        with st.spinner("Rendering offline money-trail graph..."):
-            graph_html = build_trace_graph_html(active_trace, height_px=430)
-            components.html(graph_html, height=450, scrolling=False)
-
-        # Legend strip matching Stitch design
-        st.markdown(
-            f"""
-            <div class="mt-card" style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;font-weight:600;">
-                <span><span style="display:inline-block;width:11px;height:11px;border-radius:9999px;background:{COLORS['victim_fill']};border:2px solid {COLORS['victim_stroke']};vertical-align:middle;margin-right:5px;"></span>Victim</span>
-                <span><span style="display:inline-block;width:11px;height:11px;border-radius:9999px;background:{COLORS['risk_high_container']};border:2px solid {COLORS['risk_high']};vertical-align:middle;margin-right:5px;"></span>High risk (70–100)</span>
-                <span><span style="display:inline-block;width:11px;height:11px;border-radius:9999px;background:{COLORS['risk_medium_container']};border:2px solid {COLORS['risk_medium']};vertical-align:middle;margin-right:5px;"></span>Medium risk (40–69)</span>
-                <span><span style="display:inline-block;width:11px;height:11px;border-radius:9999px;background:{COLORS['surface_variant']};border:2px solid {COLORS['outline']};vertical-align:middle;margin-right:5px;"></span>Normal / Low (&lt;40)</span>
-                <span><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:{COLORS['device_fill']};border:2px solid {COLORS['device_stroke']};vertical-align:middle;margin-right:5px;"></span>Shared device (dashed link)</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        # Bottom horizontal Transfer Timeline
         timeline = active_trace["timeline"]
         elapsed_str = format_minutes(float(active_trace["total_elapsed_minutes"]))
         max_hop = int(active_trace["max_hop_reached"])
-        st.markdown(
-            f"""
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 6px 0;">
-                <span style="font-size:17px;font-weight:600;color:{COLORS['navy']};">Transfer Timeline</span>
-                <span style="font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};">
-                    Total elapsed: {html.escape(elapsed_str)} across {max_hop} hops
-                </span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        render_section_head("Transfer timeline", f"{elapsed_str} across {max_hop} hops")
+
         cards_html = ""
         for edge in timeline[:8]:
             ts_short = str(edge["timestamp"])[11:16]
@@ -255,26 +222,27 @@ with col_center:
             amt_str = format_inr(float(edge["amount_inr"]))
             gap_str = f"+{int(round(float(edge['gap_minutes'])))}m"
             cards_html += (
-                f'<div style="min-width:138px;flex:1;padding:10px;border-radius:8px;'
-                f'background:{COLORS["surface_variant"]};border:1px solid {COLORS["outline_variant"]};">'
-                f'<div class="mt-mono" style="font-size:12px;font-weight:600;color:{COLORS["navy"]};">{ts_short} ({date_short})</div>'
-                f'<div style="font-size:12.5px;font-weight:700;color:{COLORS["navy"]};margin:2px 0;">{html.escape(amt_str)} <span style="font-weight:500;color:{COLORS["on_surface_variant"]};">({gap_str})</span></div>'
-                f'<div class="mt-mono" style="font-size:11px;color:{COLORS["on_surface_variant"]};">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
+                f'<div style="min-width:140px;flex:1;padding:12px;border-radius:8px;'
+                f'background:{COLORS["surface"]};border:1px solid {COLORS["hairline"]};">'
+                f'<div class="mt-mono" style="font-size:11px;color:{COLORS["text_muted"]};">{ts_short} · {date_short}</div>'
+                f'<div style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};margin:4px 0;">{html.escape(amt_str)} '
+                f'<span class="mt-mono" style="font-size:12px;color:{COLORS["text_muted"]};">{gap_str}</span></div>'
+                f'<div class="mt-mono" style="font-size:11px;color:{COLORS["text_secondary"]};">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
                 f'</div>'
             )
         st.markdown(
-            f'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;">{cards_html}</div>',
+            f'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;">{cards_html}</div>',
             unsafe_allow_html=True,
         )
         if len(timeline) > 8:
-            with st.expander(f"View all {len(timeline)} transfers in trail"):
+            with st.expander(f"All {len(timeline)} transfers"):
                 st.dataframe(timeline, width="stretch", hide_index=True)
 
-# ---------------- RIGHT PANEL: Why This Was Flagged ----------------
+# RIGHT PANEL
 with col_right:
     sel_acc = st.session_state.get("trace_selected_acc")
     if not sel_acc or sel_acc not in score_lookup.index:
-        st.info("Select an account from the trail list to inspect why it was flagged.")
+        st.info("Select an account from the trail")
     else:
         s_row = score_lookup.loc[sel_acc]
         fscore = int(s_row["final_score"])
@@ -294,7 +262,6 @@ with col_right:
 
         reason_info = reasons_map.get(sel_acc, {})
         reason_list = list(reason_info.get("reasons", []))
-        # Add account age line if not already represented (up to 4 reasons)
         if sel_acc in feat_lookup.index and len(reason_list) < 4:
             age_d = float(feat_lookup.loc[sel_acc, "account_age_days"])
             age_txt = f"Account opened {int(round(age_d))} days before first activity"
@@ -304,17 +271,17 @@ with col_right:
         st.markdown(
             f"""
             <div class="mt-card">
-                <div style="font-size:17px;font-weight:700;color:{COLORS['navy']};margin-bottom:4px;">Why this was flagged</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid {COLORS['outline_variant']};padding-bottom:8px;margin-bottom:12px;">
-                    <span class="mt-mono" style="font-weight:600;font-size:13px;">{html.escape(sel_acc)}</span>
-                    <span style="font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};">{html.escape(status_txt)}</span>
+                <div style="font-size:14px;font-weight:500;color:{COLORS['text_primary']};margin-bottom:4px;">Why this was flagged</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid {COLORS['hairline']};">
+                    <span class="mt-mono" style="font-size:13px;font-weight:500;">{html.escape(sel_acc)}</span>
+                    <span style="font-size:12px;color:{COLORS['text_muted']};">{html.escape(status_txt)}</span>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;background:{COLORS['surface_variant']};border:1px solid {COLORS['outline_variant']};border-radius:8px;padding:10px 12px;margin-bottom:12px;">
-                    <div>
-                        <div style="font-size:11.5px;color:{COLORS['on_surface_variant']};font-weight:600;">Risk score</div>
-                        <div style="font-size:24px;font-weight:700;color:{COLORS['navy']};line-height:1.15;">{fscore}/100</div>
-                    </div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+                    <span style="font-size:12px;color:{COLORS['text_muted']};">Risk score</span>
                     {risk_badge_html(band)}
+                </div>
+                <div style="font-size:32px;font-weight:500;letter-spacing:-0.02em;color:{COLORS['text_primary']};font-variant-numeric:tabular-nums;margin-bottom:12px;">
+                    {fscore}<span style="font-size:16px;color:{COLORS['text_muted']};font-weight:400;"> / 100</span>
                 </div>
             </div>
             """,
@@ -322,7 +289,7 @@ with col_right:
         )
 
         render_reason_list(reason_list[:4], band=band)
-        st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
 
         if st.button("Mark for investigation", type="primary", width="stretch", key="btn_inv"):
             st.session_state["dispositions"][sel_acc] = "investigation"
@@ -333,9 +300,9 @@ with col_right:
             st.rerun()
 
         if disp:
-            st.caption(f"Demo session status: **{status_txt}** (resets on reload).")
+            st.caption(f"Demo status: {status_txt}")
 
-        if st.button("Open full Account Review", width="stretch", key="btn_open_rev"):
+        if st.button("Open account review", width="stretch", key="btn_open_rev"):
             st.session_state["selected_review_account"] = sel_acc
             st.switch_page("pages/3_Account_Review.py")
 

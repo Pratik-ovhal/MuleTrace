@@ -15,7 +15,6 @@ from muletrace.ui.theme import inject_theme  # noqa: E402
 
 st.set_page_config(
     page_title="MuleTrace — Potential Mule Detection",
-    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
 )

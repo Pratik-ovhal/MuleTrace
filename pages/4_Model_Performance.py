@@ -1,7 +1,4 @@
-"""Model Performance page — held-out TEST split metrics (PLAN.md Step 2.5).
-
-Every metric displayed on this page is loaded dynamically from artifacts/metrics.json.
-"""
+"""Model Performance page — held-out TEST split metrics from artifacts/metrics.json."""
 
 from __future__ import annotations
 
@@ -10,7 +7,13 @@ import html
 import plotly.graph_objects as go
 import streamlit as st
 
-from muletrace.ui.components import render_footer, render_page_header, render_top_bar, stat_card
+from muletrace.ui.components import (
+    render_footer,
+    render_page_header,
+    render_section_head,
+    render_top_bar,
+    stat_card,
+)
 from muletrace.ui.data_cache import get_metrics
 from muletrace.ui.formatting import format_int, format_pct
 from muletrace.ui.theme import COLORS
@@ -27,93 +30,63 @@ hard_negs = list(metrics["hard_negatives"])
 threshold = int(metrics["alert_threshold"])
 
 render_page_header(
-    "Model Performance",
-    f"Evaluated on held-out {metrics['evaluated_on']} "
-    f"({format_int(split['n_test_accounts'])} accounts, {split['n_test_rings']} unseen rings, threshold ≥ {threshold}).",
+    "Model performance",
+    f"Held-out test split: {format_int(split['n_test_accounts'])} accounts across "
+    f"{split['n_test_rings']} unseen rings at threshold {threshold}",
 )
 
-# Top 4 KPI cards (PLAN.md Step 2.5 — includes F1)
+# 4 quiet KPI cards (includes F1)
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    stat_card(
-        "Precision",
-        format_pct(float(metrics["precision"])),
-        "Share of flagged accounts labelled mule",
-        accent_color=COLORS["action_green"],
-    )
+    stat_card("Precision", format_pct(float(metrics["precision"])), "Flagged accounts labelled mule")
 with c2:
-    stat_card(
-        "Recall",
-        format_pct(float(metrics["recall"])),
-        "Share of labelled mules flagged for review",
-        accent_color=COLORS["navy"],
-    )
+    stat_card("Recall", format_pct(float(metrics["recall"])), "Labelled mules flagged")
 with c3:
-    stat_card(
-        "False-alert rate",
-        format_pct(float(metrics["false_alert_rate"])),
-        "Share of normal accounts flagged unnecessarily",
-        accent_color=COLORS["gold"],
-    )
+    stat_card("False-alert rate", format_pct(float(metrics["false_alert_rate"])), "Normal accounts flagged")
 with c4:
-    stat_card(
-        "F1 score",
-        f"{float(metrics['f1']):.4f}",
-        f"PR-AUC: {float(metrics['pr_auc']):.4f} (TEST split)",
-        accent_color=COLORS["action_green"],
-    )
+    stat_card("F1 score", f"{float(metrics['f1']):.4f}", f"PR-AUC {float(metrics['pr_auc']):.4f}")
 
-# Middle split: 2x2 Confusion Matrix + Rule-only vs Rules+ML comparison
-m_left, m_right = st.columns(2, gap="medium")
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
+
+m_left, m_right = st.columns([5.2, 6.8], gap="medium")
 
 with m_left:
-    tp = int(cm["tp"])
-    fn = int(cm["fn"])
-    fp = int(cm["fp"])
-    tn = int(cm["tn"])
-    st.markdown(
-        f"""
-        <div class="mt-card" style="min-height:332px;">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
-                <span style="font-size:18px;font-weight:600;color:{COLORS['navy']};">Confusion Matrix (2×2)</span>
-                <span style="font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};">Predicted vs Actual (TEST)</span>
-            </div>
-            <div style="display:grid;grid-template-columns:100px 1fr 1fr;gap:10px;align-items:stretch;">
-                <div></div>
-                <div style="text-align:center;font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};padding:4px 0;">Predicted: Flagged</div>
-                <div style="text-align:center;font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};padding:4px 0;">Predicted: Cleared</div>
-
-                <div style="display:flex;align-items:center;font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};">Actual: Mule</div>
-                <div style="background:{COLORS['safe_container']};border:1px solid {COLORS['action_green']};border-radius:8px;padding:18px 10px;text-align:center;">
-                    <div style="font-size:28px;font-weight:700;color:{COLORS['on_safe_container']};">{format_int(tp)}</div>
-                    <div style="font-size:12px;font-weight:600;color:{COLORS['on_safe_container']};">True mule</div>
-                </div>
-                <div style="background:{COLORS['risk_high_container']};border:1px solid {COLORS['risk_high']};border-radius:8px;padding:18px 10px;text-align:center;">
-                    <div style="font-size:28px;font-weight:700;color:{COLORS['on_risk_high_container']};">{format_int(fn)}</div>
-                    <div style="font-size:12px;font-weight:600;color:{COLORS['on_risk_high_container']};">Missed mule</div>
-                </div>
-
-                <div style="display:flex;align-items:center;font-size:12px;font-weight:600;color:{COLORS['on_surface_variant']};">Actual: Normal</div>
-                <div style="background:{COLORS['risk_medium_container']};border:1px solid {COLORS['risk_medium']};border-radius:8px;padding:18px 10px;text-align:center;">
-                    <div style="font-size:28px;font-weight:700;color:{COLORS['on_risk_medium_container']};">{format_int(fp)}</div>
-                    <div style="font-size:12px;font-weight:600;color:{COLORS['on_risk_medium_container']};">False alert</div>
-                </div>
-                <div style="background:{COLORS['safe_container']};border:1px solid {COLORS['action_green']};border-radius:8px;padding:18px 10px;text-align:center;">
-                    <div style="font-size:28px;font-weight:700;color:{COLORS['on_safe_container']};">{format_int(tn)}</div>
-                    <div style="font-size:12px;font-weight:600;color:{COLORS['on_safe_container']};">Correctly cleared</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    tp, fn, fp, tn = int(cm["tp"]), int(cm["fn"]), int(cm["fp"]), int(cm["tn"])
+    cm_html = (
+        f'<div class="mt-card" style="min-height:328px;">'
+        f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;">'
+        f'<span style="font-size:15px;font-weight:500;color:{COLORS["text_primary"]};">Confusion matrix</span>'
+        f'<span style="font-size:12px;color:{COLORS["text_muted"]};">Predicted vs actual</span>'
+        f'</div>'
+        f'<div style="display:grid;grid-template-columns:92px 1fr 1fr;gap:8px;align-items:stretch;">'
+        f'<div></div>'
+        f'<div style="text-align:center;font-size:12px;color:{COLORS["text_muted"]};padding:4px 0;">Flagged</div>'
+        f'<div style="text-align:center;font-size:12px;color:{COLORS["text_muted"]};padding:4px 0;">Cleared</div>'
+        f'<div style="display:flex;align-items:center;font-size:12px;color:{COLORS["text_muted"]};">Actual mule</div>'
+        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_safe_container"]};">{format_int(tp)}</div>'
+        f'<div style="font-size:12px;color:{COLORS["on_safe_container"]};margin-top:4px;">True mule</div>'
+        f'</div>'
+        f'<div style="background:{COLORS["risk_high_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_risk_high_container"]};">{format_int(fn)}</div>'
+        f'<div style="font-size:12px;color:{COLORS["on_risk_high_container"]};margin-top:4px;">Missed mule</div>'
+        f'</div>'
+        f'<div style="display:flex;align-items:center;font-size:12px;color:{COLORS["text_muted"]};">Actual normal</div>'
+        f'<div style="background:{COLORS["risk_medium_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_risk_medium_container"]};">{format_int(fp)}</div>'
+        f'<div style="font-size:12px;color:{COLORS["on_risk_medium_container"]};margin-top:4px;">False alert</div>'
+        f'</div>'
+        f'<div style="background:{COLORS["safe_container"]};border-radius:8px;padding:20px 10px;text-align:center;">'
+        f'<div class="mt-mono" style="font-size:26px;font-weight:500;color:{COLORS["on_safe_container"]};">{format_int(tn)}</div>'
+        f'<div style="font-size:12px;color:{COLORS["on_safe_container"]};margin-top:4px;">Correctly cleared</div>'
+        f'</div>'
+        f'</div>'
+        f'</div>'
     )
+    st.markdown(cm_html, unsafe_allow_html=True)
 
 with m_right:
-    st.markdown(
-        f'<div style="font-size:18px;font-weight:600;color:{COLORS["navy"]};margin-bottom:4px;">'
-        f'Rule-based only vs Rules + ML model</div>',
-        unsafe_allow_html=True,
-    )
+    render_section_head("Rules only vs Rules + ML", "Same test split")
     metric_labels = ["PR-AUC", "F1", "False-alert rate", "Recall", "Precision"]
     rule_vals = [
         float(baseline["pr_auc"]) * 100.0,
@@ -134,11 +107,12 @@ with m_right:
         go.Bar(
             y=metric_labels,
             x=rule_vals,
-            name="Rule-based only",
+            name="Rules only",
             orientation="h",
-            marker_color=COLORS["outline"],
+            marker_color="#CBD2DC",
             text=[f"{v:.2f}%" for v in rule_vals],
             textposition="outside",
+            textfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"]),
         )
     )
     fig.add_trace(
@@ -150,50 +124,50 @@ with m_right:
             marker_color=COLORS["action_green"],
             text=[f"{v:.2f}%" for v in hyb_vals],
             textposition="outside",
+            textfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_primary"]),
         )
     )
     fig.update_layout(
         barmode="group",
-        height=295,
-        margin=dict(l=10, r=52, t=28, b=10),
+        height=284,
+        margin=dict(l=8, r=52, t=24, b=8),
         plot_bgcolor=COLORS["surface"],
         paper_bgcolor=COLORS["surface"],
-        xaxis=dict(range=[0, 112], showgrid=True, gridcolor=COLORS["surface_variant"], title="Percentage (%)"),
-        yaxis=dict(title=None),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
-        font=dict(family="Inter, sans-serif", color=COLORS["navy"], size=12.5),
+        xaxis=dict(range=[0, 114], showgrid=True, gridcolor="#EDF0F3", zeroline=False, tickfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"])),
+        yaxis=dict(title=None, tickfont=dict(size=13, color=COLORS["text_primary"])),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(size=12)),
+        font=dict(family="Inter, sans-serif", color=COLORS["text_primary"]),
     )
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
-# Bottom split: Per-pattern recall & Hard-negative table
 b_left, b_right = st.columns([4.4, 7.6], gap="medium")
 
 with b_left:
     rows_html = ""
     for item in per_pattern:
-        pat_name = str(item["pattern_type"]).replace("_", " ").title()
+        pat_name = str(item["pattern_type"]).replace("_", " ").capitalize()
         caught = int(item["caught"])
         total = int(item["total"])
         rec_pct = format_pct(float(item["recall"]), decimals=1)
         rows_html += (
             f"<tr>"
-            f"<td style='font-weight:600;'>{html.escape(pat_name)}</td>"
-            f"<td class='mt-mono' style='text-align:right;'>{caught} / {total}</td>"
-            f"<td class='mt-mono' style='text-align:right;font-weight:600;'>{rec_pct}</td>"
+            f"<td style='font-weight:500;'>{html.escape(pat_name)}</td>"
+            f"<td class='mt-mono' style='text-align:right;color:{COLORS['text_secondary']};'>{caught} / {total}</td>"
+            f"<td class='mt-mono' style='text-align:right;font-weight:500;'>{rec_pct}</td>"
             f"</tr>"
         )
     st.markdown(
         f"""
         <div class="mt-card">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
-                <span style="font-size:17px;font-weight:600;color:{COLORS['navy']};">Per-pattern recall (TEST)</span>
-                <span style="font-size:12px;color:{COLORS['on_surface_variant']};">Mule patterns caught</span>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
+                <span style="font-size:15px;font-weight:500;color:{COLORS['text_primary']};">Per-pattern recall</span>
+                <span style="font-size:12px;color:{COLORS['text_muted']};">Test split</span>
             </div>
             <table class="mt-table">
                 <thead>
                     <tr>
                         <th>Pattern</th>
-                        <th style="text-align:right;">Caught / Total</th>
+                        <th style="text-align:right;">Caught</th>
                         <th style="text-align:right;">Recall</th>
                     </tr>
                 </thead>
@@ -213,24 +187,24 @@ with b_right:
         total = int(item["total"])
         hn_rows += (
             f"<tr>"
-            f"<td style='font-weight:600;white-space:nowrap;'>{html.escape(label)}</td>"
-            f"<td style='color:{COLORS['on_surface_variant']};'>{html.escape(desc)}</td>"
-            f"<td class='mt-mono' style='text-align:right;white-space:nowrap;font-weight:600;'>{flagged} / {total}</td>"
+            f"<td style='font-weight:500;white-space:nowrap;'>{html.escape(label)}</td>"
+            f"<td style='color:{COLORS['text_secondary']};'>{html.escape(desc)}</td>"
+            f"<td class='mt-mono' style='text-align:right;white-space:nowrap;font-weight:500;'>{flagged} / {total}</td>"
             f"</tr>"
         )
     st.markdown(
         f"""
         <div class="mt-card">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
-                <span style="font-size:17px;font-weight:600;color:{COLORS['navy']};">Hard cases handled correctly</span>
-                <span style="font-size:12px;color:{COLORS['on_surface_variant']};">Benign high-volume patterns (TEST)</span>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">
+                <span style="font-size:15px;font-weight:500;color:{COLORS['text_primary']};">Hard cases</span>
+                <span style="font-size:12px;color:{COLORS['text_muted']};">Benign high-volume patterns</span>
             </div>
             <table class="mt-table">
                 <thead>
                     <tr>
                         <th>Category</th>
-                        <th>Why designed not to trigger</th>
-                        <th style="text-align:right;">Flagged / Total</th>
+                        <th>Why benign</th>
+                        <th style="text-align:right;">Flagged</th>
                     </tr>
                 </thead>
                 <tbody>{hn_rows}</tbody>
@@ -240,17 +214,15 @@ with b_right:
         unsafe_allow_html=True,
     )
 
-# Latency & honest methodology footnote
 st.markdown(
     f"""
-    <div style="font-size:13px;color:{COLORS['on_surface_variant']};margin-top:6px;">
-        <strong>Scoring latency:</strong> {float(latency['ms_per_account']):.4f} ms/account
-        ({float(latency['total_seconds_all_accounts']):.4f}s for all {format_int(latency['accounts_scored'])} accounts).
+    <div style="font-size:12px;color:{COLORS['text_muted']};margin-top:8px;">
+        Scoring latency: <span class="mt-mono">{float(latency['ms_per_account']):.4f} ms</span> per account
+        ({float(latency['total_seconds_all_accounts']):.4f}s for {format_int(latency['accounts_scored'])} accounts)
         &nbsp;·&nbsp;
-        <strong>Split:</strong> {split['n_train_rings']} train rings ({format_int(split['n_train_accounts'])} accounts) /
-        {split['n_test_rings']} unseen test rings ({format_int(split['n_test_accounts'])} accounts).
+        Split: {split['n_train_rings']} train rings / {split['n_test_rings']} unseen test rings
         &nbsp;·&nbsp;
-        Evaluated once on a synthetic labelled dataset. Not real UPI data.
+        Evaluated once on a synthetic labelled dataset, not real UPI data
     </div>
     """,
     unsafe_allow_html=True,

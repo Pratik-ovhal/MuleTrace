@@ -1,17 +1,17 @@
-"""Alerts page — proactive alert queue (PLAN.md Step 2.2)."""
+"""Alerts page — proactive alert queue (calm ledger layout)."""
 
 from __future__ import annotations
 
 import html
 
-import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 from muletrace import config
 from muletrace.ui.components import (
     render_footer,
     render_page_header,
+    render_section_head,
     render_top_bar,
     risk_badge_html,
     score_bar_html,
@@ -21,22 +21,15 @@ from muletrace.ui.data_cache import get_features, get_frozen_config, get_reasons
 from muletrace.ui.formatting import format_int
 from muletrace.ui.theme import COLORS
 
-# Top bar search box
 search_query = render_top_bar(search_key="alerts_search")
 
-# Load cached real data (no labels)
 scores_df = get_scores()
 features_df = get_features()
 reasons_map = get_reasons()
 frozen_cfg = get_frozen_config()
 alert_threshold = int(frozen_cfg.get("alert_threshold", 34))
 
-# Merge scores + display metadata + detected pattern/reason
-meta_cols = ["account_id"]
-for col in ("connected_accounts", "last_activity"):
-    if col in features_df.columns:
-        meta_cols.append(col)
-
+meta_cols = ["account_id"] + [c for c in ("connected_accounts", "last_activity") if c in features_df.columns]
 queue = scores_df.merge(features_df[meta_cols], on="account_id", how="left")
 queue["account_id"] = queue["account_id"].astype(str)
 queue["top_pattern"] = queue["account_id"].map(
@@ -48,30 +41,25 @@ queue["top_reason"] = queue["account_id"].map(
 queue["connected_accounts"] = queue.get("connected_accounts", 0).fillna(0).astype(int)
 queue["last_activity"] = queue.get("last_activity", "").fillna("").astype(str)
 
-# Session-state demo dispositions
 dispositions = st.session_state.get("dispositions", {})
 cleared_ids = {aid for aid, status in dispositions.items() if status == "cleared"}
 
 flagged_df = queue[queue["flagged"] == 1].copy()
 open_df = flagged_df[~flagged_df["account_id"].isin(cleared_ids)].copy()
 
-# Filter bar (Risk level, Pattern detected, search)
-risk_options = ["All risk levels", "HIGH (70–100)", "MEDIUM (40–69)", "LOW (<40)"]
-pattern_options = ["All patterns"] + sorted(flagged_df["top_pattern"].unique().tolist())
-
-# Page heading + action buttons
-col_title, col_exp, col_trace = st.columns([6, 1.5, 1.8])
+# Header + actions
+col_title, col_exp, col_trace = st.columns([6.4, 1.6, 2.0], vertical_alignment="bottom")
 with col_title:
     render_page_header(
-        "Alerts — Potential Mule Activity",
-        f"Accounts flagged for review (threshold ≥ {alert_threshold}/100 · all accounts, includes training data).",
+        "Alerts",
+        f"Accounts flagged for review at score {alert_threshold} or above, across all synthetic accounts",
     )
 with col_trace:
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
-    if st.button("Trace a Complaint", type="primary", width="stretch"):
+    if st.button("Trace a complaint", type="primary", width="stretch"):
         st.switch_page("pages/2_Trace_a_Complaint.py")
 
-# 4 KPI stat cards (strictly from real data + session state)
+# Quiet numbers-only KPI strip
 total_accounts = len(scores_df)
 open_alerts_count = len(open_df)
 high_risk_count = int((open_df["band"] == "HIGH").sum())
@@ -79,53 +67,36 @@ cleared_today_count = len(cleared_ids)
 
 c1, c2, c3, c4 = st.columns(4)
 with c1:
-    stat_card(
-        "Accounts monitored",
-        format_int(total_accounts),
-        "All synthetic accounts in dataset",
-        accent_color=COLORS["navy"],
-    )
+    stat_card("Accounts monitored", format_int(total_accounts), "Synthetic dataset total")
 with c2:
-    stat_card(
-        "Open alerts",
-        format_int(open_alerts_count),
-        f"Flagged (score ≥ {alert_threshold}) for review",
-        accent_color=COLORS["gold"],
-    )
+    stat_card("Open alerts", format_int(open_alerts_count), f"Score ≥ {alert_threshold}")
 with c3:
-    stat_card(
-        "High risk",
-        format_int(high_risk_count),
-        f"Score {config.HIGH_RISK_MIN}–100 · Priority triage",
-        accent_color=COLORS["risk_high"],
-    )
+    stat_card("High risk", format_int(high_risk_count), f"Score {config.HIGH_RISK_MIN}–100")
 with c4:
-    stat_card(
-        "Cleared today",
-        format_int(cleared_today_count),
-        "Reviewed & marked cleared (session)",
-        accent_color=COLORS["action_green"],
-    )
+    stat_card("Cleared today", format_int(cleared_today_count), "Session review state")
 
-# Filter controls card (no Date range or Detection mode per Step 2.2)
-with st.container():
-    f_col1, f_col2, f_col3, f_col4 = st.columns([2.2, 2.5, 2.0, 1.5])
-    with f_col1:
-        selected_risk = st.selectbox("Risk level", risk_options, index=0)
-    with f_col2:
-        selected_pattern = st.selectbox("Pattern detected (top signal)", pattern_options, index=0)
-    with f_col3:
-        include_cleared = st.checkbox("Show cleared accounts", value=False)
-    with f_col4:
-        max_rows = st.selectbox("Rows shown", [15, 30, 50, 150], index=0)
+st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-# Apply filters
+# Compact filter row
+risk_options = ["All risk levels", "High (70–100)", "Medium (40–69)", "Low (<40)"]
+pattern_options = ["All patterns"] + sorted(flagged_df["top_pattern"].unique().tolist())
+
+f_col1, f_col2, f_col3, f_col4 = st.columns([2.2, 2.6, 2.0, 1.4], vertical_alignment="bottom")
+with f_col1:
+    selected_risk = st.selectbox("Risk level", risk_options, index=0)
+with f_col2:
+    selected_pattern = st.selectbox("Detected pattern", pattern_options, index=0)
+with f_col3:
+    include_cleared = st.checkbox("Include cleared", value=False)
+with f_col4:
+    max_rows = st.selectbox("Rows", [15, 30, 50, 150], index=0)
+
 filtered = flagged_df.copy() if include_cleared else open_df.copy()
-if selected_risk.startswith("HIGH"):
+if selected_risk.startswith("High"):
     filtered = filtered[filtered["band"] == "HIGH"]
-elif selected_risk.startswith("MEDIUM"):
+elif selected_risk.startswith("Medium"):
     filtered = filtered[filtered["band"] == "MEDIUM"]
-elif selected_risk.startswith("LOW"):
+elif selected_risk.startswith("Low"):
     filtered = filtered[filtered["band"] == "LOW"]
 
 if selected_pattern != "All patterns":
@@ -137,7 +108,7 @@ if search_query:
 
 filtered = filtered.sort_values(["final_score", "rule_score", "account_id"], ascending=[False, False, True])
 
-# Populate header Export Queue button with currently filtered real CSV
+# Populate header CSV export button
 export_cols = [
     "account_id",
     "final_score",
@@ -153,94 +124,76 @@ csv_bytes = filtered[export_cols].to_csv(index=False).encode("utf-8")
 with col_exp:
     st.markdown("<div style='height:12px;'></div>", unsafe_allow_html=True)
     st.download_button(
-        label="Export Queue",
+        label="Export CSV",
         data=csv_bytes,
         file_name="muletrace_alerts_filtered.csv",
         mime="text/csv",
         width="stretch",
     )
 
-# Alert Queue table header
-st.markdown(
-    f"""
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 8px 0;">
-        <span style="font-size:18px;font-weight:600;color:{COLORS['navy']};">Alert Queue</span>
-        <span style="font-size:13px;color:{COLORS['on_surface_variant']};">
-            Showing {min(len(filtered), max_rows):,} of {len(filtered):,} matching alerts ({len(flagged_df):,} total flagged) · Sorted by risk score
-        </span>
-    </div>
-    """,
-    unsafe_allow_html=True,
+# Alert Queue ledger
+render_section_head(
+    "Alert queue",
+    f"Showing {min(len(filtered), max_rows):,} of {len(filtered):,} matching · {len(flagged_df):,} flagged",
 )
 
 if filtered.empty:
-    st.info("No alerts match your current filters.")
+    st.info("No alerts match your current filters")
 else:
     display_df = filtered.head(max_rows)
-    # Column header strip
-    h_cols = st.columns([1.25, 1.35, 1.35, 1.45, 3.15, 0.85, 1.4, 0.85])
-    headers = ["Account ID", "Risk score", "Risk level", "Pattern detected", "Top reason", "Conn.", "Last activity", "Action"]
+    h_cols = st.columns([1.25, 1.25, 1.35, 1.45, 3.25, 0.75, 1.45, 0.85])
+    headers = ["Account ID", "Score", "Risk level", "Pattern", "Top reason", "Links", "Last activity", ""]
     for hc, title in zip(h_cols, headers):
         hc.markdown(
-            f'<div style="font-size:12px;font-weight:600;color:{COLORS["on_surface_variant"]};'
-            f'border-bottom:1px solid {COLORS["outline_variant"]};padding:6px 0;">{title}</div>',
+            f'<div style="font-size:12px;font-weight:500;color:{COLORS["text_muted"]};'
+            f'border-bottom:1px solid {COLORS["hairline_strong"]};padding:8px 0;">{title}</div>',
             unsafe_allow_html=True,
         )
 
     for row in display_df.itertuples(index=False):
-        r_cols = st.columns([1.25, 1.35, 1.35, 1.45, 3.15, 0.85, 1.4, 0.85], vertical_alignment="center")
+        r_cols = st.columns([1.25, 1.25, 1.35, 1.45, 3.25, 0.75, 1.45, 0.85], vertical_alignment="center")
         aid = str(row.account_id)
-        badge_status = " · Cleared" if aid in cleared_ids else ""
+        cleared_note = (
+            f'<div style="font-size:11px;color:{COLORS["text_muted"]};">Cleared</div>'
+            if aid in cleared_ids
+            else ""
+        )
         r_cols[0].markdown(
-            f'<span class="mt-mono" style="font-weight:600;font-size:13px;">{html.escape(aid)}</span>'
-            f'<div style="font-size:11px;color:{COLORS["on_surface_variant"]};">{badge_status.strip(" ·")}</div>',
+            f'<span class="mt-mono" style="font-size:13px;font-weight:500;">{html.escape(aid)}</span>{cleared_note}',
             unsafe_allow_html=True,
         )
         r_cols[1].markdown(score_bar_html(row.final_score, row.band), unsafe_allow_html=True)
         r_cols[2].markdown(risk_badge_html(row.band, row.final_score), unsafe_allow_html=True)
         r_cols[3].markdown(
-            f'<span class="mt-badge mt-badge-neutral">{html.escape(str(row.top_pattern))}</span>',
+            f'<span style="font-size:12px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_pattern))}</span>',
             unsafe_allow_html=True,
         )
         r_cols[4].markdown(
-            f'<span style="font-size:12.5px;color:{COLORS["on_surface_variant"]};">'
-            f'{html.escape(str(row.top_reason))}</span>',
+            f'<span style="font-size:13px;color:{COLORS["text_secondary"]};">{html.escape(str(row.top_reason))}</span>',
             unsafe_allow_html=True,
         )
         r_cols[5].markdown(
-            f'<span class="mt-mono" style="font-size:13px;">{int(row.connected_accounts)}</span>',
+            f'<span class="mt-mono" style="font-size:13px;color:{COLORS["text_secondary"]};">{int(row.connected_accounts)}</span>',
             unsafe_allow_html=True,
         )
         r_cols[6].markdown(
-            f'<span class="mt-mono" style="font-size:11.5px;color:{COLORS["on_surface_variant"]};">'
-            f'{html.escape(str(row.last_activity))}</span>',
+            f'<span class="mt-mono" style="font-size:12px;color:{COLORS["text_muted"]};">{html.escape(str(row.last_activity))}</span>',
             unsafe_allow_html=True,
         )
         if r_cols[7].button("Review", key=f"rev_{aid}", width="stretch"):
             st.session_state["selected_review_account"] = aid
             st.switch_page("pages/3_Account_Review.py")
 
-        st.markdown(
-            f'<div style="border-bottom:1px solid {COLORS["outline_variant"]};margin:2px 0;"></div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="mt-rule"></div>', unsafe_allow_html=True)
 
-# Alerts by pattern (horizontal bar chart from detected top signals)
-st.markdown("<div style='height:14px;'></div>", unsafe_allow_html=True)
-st.markdown(
-    f"""
-    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-        <span style="font-size:18px;font-weight:600;color:{COLORS['navy']};">Alerts by pattern</span>
-        <span style="font-size:13px;color:{COLORS['on_surface_variant']};">
-            {len(open_df):,} open alerts across {open_df['top_pattern'].nunique() if not open_df.empty else 0} detected top signals
-        </span>
-    </div>
-    """,
-    unsafe_allow_html=True,
+# Alerts by pattern — single accent on leading pattern, muted slate for the rest
+render_section_head(
+    "Alerts by detected pattern",
+    f"{len(open_df):,} open alerts",
 )
 
 if open_df.empty:
-    st.info("No open alerts to chart.")
+    st.info("No open alerts to display")
 else:
     pat_counts = (
         open_df["top_pattern"]
@@ -249,23 +202,30 @@ else:
         .rename(columns={"top_pattern": "Pattern", "count": "Alerts"})
         .sort_values("Alerts", ascending=True)
     )
-    fig = px.bar(
-        pat_counts,
-        x="Alerts",
-        y="Pattern",
-        orientation="h",
-        text="Alerts",
-        color_discrete_sequence=[COLORS["navy"]],
+    bar_colors = [
+        COLORS["navy"] if i == len(pat_counts) - 1 else "#CBD2DC"
+        for i in range(len(pat_counts))
+    ]
+    fig = go.Figure(
+        go.Bar(
+            x=pat_counts["Alerts"],
+            y=pat_counts["Pattern"],
+            orientation="h",
+            marker_color=bar_colors,
+            text=pat_counts["Alerts"],
+            textposition="outside",
+            textfont=dict(family="Source Code Pro, monospace", size=12, color=COLORS["text_secondary"]),
+            width=0.58,
+        )
     )
-    fig.update_traces(textposition="outside", marker_line_width=0)
     fig.update_layout(
-        height=max(220, 42 * len(pat_counts) + 40),
-        margin=dict(l=10, r=40, t=10, b=10),
+        height=max(200, 38 * len(pat_counts) + 32),
+        margin=dict(l=8, r=40, t=8, b=8),
         plot_bgcolor=COLORS["surface"],
         paper_bgcolor=COLORS["surface"],
-        xaxis=dict(title=None, showgrid=True, gridcolor=COLORS["surface_variant"], zeroline=False),
-        yaxis=dict(title=None),
-        font=dict(family="Inter, sans-serif", color=COLORS["navy"], size=13),
+        xaxis=dict(title=None, showgrid=True, gridcolor="#EDF0F3", zeroline=False, tickfont=dict(family="Source Code Pro, monospace", size=11, color=COLORS["text_muted"])),
+        yaxis=dict(title=None, tickfont=dict(size=13, color=COLORS["text_primary"])),
+        font=dict(family="Inter, sans-serif", color=COLORS["text_primary"]),
     )
     st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
