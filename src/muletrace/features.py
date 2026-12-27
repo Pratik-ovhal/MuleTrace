@@ -7,12 +7,16 @@ from __future__ import annotations
 
 from collections import Counter
 
+import networkx as nx
 import numpy as np
 import pandas as pd
 
 NO_PASSTHROUGH_MINUTES = 99999.0
 TWO_HOURS_NS = np.int64(2 * 3600 * 1_000_000_000)
 THIRTY_MIN_NS = np.int64(30 * 60 * 1_000_000_000)
+SIXTY_MIN_NS = np.int64(60 * 60 * 1_000_000_000)
+CYCLE_MIN_AMOUNT = 2000.0
+MAX_CHAIN_DEPTH = 6
 
 
 def _max_distinct_in_window(
@@ -289,3 +293,158 @@ def compute_base_features(
         feat["shared_device_accounts"] = np.int64(0)
 
     return feat.reset_index()
+
+
+def compute_graph_features(
+    accounts: pd.DataFrame,
+    transactions: pd.DataFrame,
+) -> pd.DataFrame:
+    """Compute F12 (in_cycle) and F13 (chain_depth) using networkx.
+
+    - in_cycle: 1 if the account lies on a directed cycle of length 3 or 4
+      among transfers >= INR 2,000.
+    - chain_depth: longest chain (max 6) of pass-through hops, where hop A -> B
+      counts if B forwards >= 70% of that amount within 60 minutes.
+    """
+    all_ids = accounts["account_id"].astype(str).tolist()
+    idx = pd.Index(all_ids, name="account_id")
+
+    if transactions.empty:
+        return pd.DataFrame(
+            {"in_cycle": 0, "chain_depth": 0}, index=idx, dtype="int64"
+        ).reset_index()
+
+    tx = transactions[["from_account", "to_account", "amount_inr", "timestamp"]].copy()
+    tx["from_account"] = tx["from_account"].astype(str)
+    tx["to_account"] = tx["to_account"].astype(str)
+    tx = tx[tx["from_account"] != tx["to_account"]]
+
+    # --- F12: in_cycle (directed cycles of length 3 or 4 on transfers >= 2000) ---
+    cycle_nodes: set[str] = set()
+    big_edges = tx.loc[tx["amount_inr"] >= CYCLE_MIN_AMOUNT, ["from_account", "to_account"]].drop_duplicates()
+    if not big_edges.empty:
+        g_cycle = nx.DiGraph()
+        g_cycle.add_edges_from(big_edges.itertuples(index=False, name=None))
+        # Only nodes in SCCs of size >= 3 can lie on a cycle of length 3 or 4
+        for scc in nx.strongly_connected_components(g_cycle):
+            if len(scc) < 3:
+                continue
+            sub = g_cycle.subgraph(scc)
+            for cycle in nx.simple_cycles(sub, length_bound=4):
+                if 3 <= len(cycle) <= 4:
+                    cycle_nodes.update(cycle)
+
+    in_cycle = pd.Series(
+        [1 if aid in cycle_nodes else 0 for aid in all_ids],
+        index=idx,
+        dtype="int64",
+    )
+
+    # --- F13: chain_depth (longest pass-through chain, max 6) ---
+    # Build pass-through directed graph H: if incoming u->v has v forwarding >=70%
+    # within 60 min, include (u->v) and each forwarding leg (v->w) in that window.
+    ts_ns = tx["timestamp"].astype("datetime64[ns]").astype("int64").to_numpy()
+    amt_arr = tx["amount_inr"].to_numpy(dtype=np.float64)
+    from_arr = tx["from_account"].to_numpy()
+    to_arr = tx["to_account"].to_numpy()
+
+    # Group outbound txns sorted by timestamp per account for fast window lookup
+    out_order = np.lexsort((ts_ns, pd.factorize(from_arr, sort=False)[0]))
+    out_from_s = from_arr[out_order]
+    out_to_s = to_arr[out_order]
+    out_ts_s = ts_ns[out_order]
+    out_amt_s = amt_arr[out_order]
+
+    out_lookup: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    if len(out_from_s) > 0:
+        # Factorize preserves contiguous runs after lexsort by factorized codes
+        # Use pandas diff on strings safely via unique index change
+        change = np.empty(len(out_from_s), dtype=bool)
+        change[0] = True
+        change[1:] = out_from_s[1:] != out_from_s[:-1]
+        starts = np.flatnonzero(change)
+        ends = np.concatenate((starts[1:], [len(out_from_s)]))
+        for s, e in zip(starts, ends):
+            acc = str(out_from_s[s])
+            csum = np.concatenate(([0.0], np.cumsum(out_amt_s[s:e])))
+            out_lookup[acc] = (out_ts_s[s:e], csum, out_to_s[s:e])
+
+    h_edges: set[tuple[str, str]] = set()
+    for u, v, a, t in zip(from_arr, to_arr, amt_arr, ts_ns):
+        sl = out_lookup.get(str(v))
+        if sl is None:
+            continue
+        ot, ocsum, otargets = sl
+        lo = int(np.searchsorted(ot, t, side="left"))
+        hi = int(np.searchsorted(ot, t + SIXTY_MIN_NS, side="right"))
+        if hi <= lo:
+            continue
+        fwd_amt = ocsum[hi] - ocsum[lo]
+        if fwd_amt >= 0.70 * a:
+            su, sv = str(u), str(v)
+            h_edges.add((su, sv))
+            # Add forwarding legs (avoid huge fan-out explosion while keeping real hops)
+            for idx_w in range(lo, min(hi, lo + 25)):
+                sw = str(otargets[idx_w])
+                if sw != sv:
+                    h_edges.add((sv, sw))
+
+    depth_map: dict[str, int] = {}
+    if h_edges:
+        # Bounded longest-path DP (6 rounds, capped at MAX_CHAIN_DEPTH=6)
+        # Tracks max incoming hop distance ending at each node, and also assigns
+        # each node in a simple chain the length of the chain (max 6).
+        h_graph = nx.DiGraph()
+        h_graph.add_edges_from(h_edges)
+
+        # In-direction longest path (capped at 6)
+        in_dist = {n: 0 for n in h_graph.nodes()}
+        for _ in range(MAX_CHAIN_DEPTH):
+            updated = False
+            next_dist = in_dist.copy()
+            for u, v in h_graph.edges():
+                cand = min(in_dist[u] + 1, MAX_CHAIN_DEPTH)
+                if cand > next_dist[v]:
+                    next_dist[v] = cand
+                    updated = True
+            in_dist = next_dist
+            if not updated:
+                break
+
+        # Out-direction longest path (capped at 6)
+        out_dist = {n: 0 for n in h_graph.nodes()}
+        for _ in range(MAX_CHAIN_DEPTH):
+            updated = False
+            next_dist = out_dist.copy()
+            for u, v in h_graph.edges():
+                cand = min(out_dist[v] + 1, MAX_CHAIN_DEPTH)
+                if cand > next_dist[u]:
+                    next_dist[u] = cand
+                    updated = True
+            out_dist = next_dist
+            if not updated:
+                break
+
+        for n in h_graph.nodes():
+            depth_map[n] = min(in_dist[n] + out_dist[n], MAX_CHAIN_DEPTH)
+
+    chain_depth = pd.Series(
+        [int(depth_map.get(aid, 0)) for aid in all_ids],
+        index=idx,
+        dtype="int64",
+    )
+
+    return pd.DataFrame(
+        {"in_cycle": in_cycle, "chain_depth": chain_depth}, index=idx
+    ).reset_index()
+
+
+def compute_all_features(
+    accounts: pd.DataFrame,
+    transactions: pd.DataFrame,
+    devices: pd.DataFrame,
+) -> pd.DataFrame:
+    """Compute F01-F13 (base + graph features) per account."""
+    base = compute_base_features(accounts, transactions, devices)
+    graph = compute_graph_features(accounts, transactions)
+    return base.merge(graph, on="account_id", how="left")

@@ -1,0 +1,125 @@
+{
+  "evaluated_on": "TEST split (held-out unseen rings)",
+  "alert_threshold": 34,
+  "precision": 0.8966,
+  "recall": 0.65,
+  "false_alert_rate": 0.001273,
+  "f1": 0.7536,
+  "pr_auc": 0.8036,
+  "confusion_matrix": {
+    "tp": 26,
+    "fp": 3,
+    "fn": 14,
+    "tn": 2353
+  },
+  "rule_only_baseline": {
+    "precision": 0.4464,
+    "recall": 0.625,
+    "false_alert_rate": 0.013158,
+    "f1": 0.5208,
+    "pr_auc": 0.534,
+    "confusion_matrix": {
+      "tp": 25,
+      "fp": 31,
+      "fn": 15,
+      "tn": 2325
+    }
+  },
+  "per_pattern_recall": [
+    {
+      "pattern_type": "layering",
+      "caught": 9,
+      "total": 19,
+      "recall": 0.4737
+    },
+    {
+      "pattern_type": "rapid_pass_through",
+      "caught": 10,
+      "total": 12,
+      "recall": 0.8333
+    },
+    {
+      "pattern_type": "ring",
+      "caught": 7,
+      "total": 9,
+      "recall": 0.7778
+    }
+  ],
+  "hard_negatives": [
+    {
+      "pattern_type": "hard_negative_busy_shop",
+      "label": "Busy shops",
+      "description": "Many small UPI inflows retained and settled to regular suppliers slowly.",
+      "flagged": 0,
+      "total": 18
+    },
+    {
+      "pattern_type": "hard_negative_payroll",
+      "label": "Payroll employers",
+      "description": "Predictable fan-out to recurring employee salary accounts inside a short window.",
+      "flagged": 3,
+      "total": 33
+    },
+    {
+      "pattern_type": "hard_negative_landlord_forward",
+      "label": "Landlords forwarding rent",
+      "description": "Recurring transfers between established long-tenure accounts.",
+      "flagged": 0,
+      "total": 27
+    },
+    {
+      "pattern_type": "hard_negative_family_device",
+      "label": "Family shared devices",
+      "description": "Shared handset among household accounts with normal holding times.",
+      "flagged": 0,
+      "total": 18
+    }
+  ],
+  "latency": {
+    "ms_per_account": 0.0087,
+    "total_seconds_all_accounts": 0.0696,
+    "accounts_scored": 8000
+  },
+  "split": {
+    "train_rings": [
+      "RING-01",
+      "RING-02",
+      "RING-03",
+      "RING-04",
+      "RING-05",
+      "RING-06",
+      "RING-07",
+      "RING-09",
+      "RING-12",
+      "RING-14",
+      "RING-17",
+      "RING-18",
+      "RING-19",
+      "RING-20"
+    ],
+    "test_rings": [
+      "RING-08",
+      "RING-10",
+      "RING-11",
+      "RING-13",
+      "RING-15",
+      "RING-16"
+    ],
+    "n_train_rings": 14,
+    "n_test_rings": 6,
+    "n_train_accounts": 5604,
+    "n_test_accounts": 2396,
+    "n_train_mules": 109,
+    "n_test_mules": 40,
+    "n_train_normal": 5495,
+    "n_test_normal": 2356
+  },
+  "all_accounts_summary": {
+    "note": "all accounts (includes training data)",
+    "total_accounts": 8000,
+    "flagged_accounts": 139,
+    "high_risk_accounts": 52,
+    "medium_risk_accounts": 76,
+    "low_risk_accounts": 7872
+  }
+}

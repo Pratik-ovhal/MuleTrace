@@ -10,7 +10,11 @@ SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from muletrace.features import NO_PASSTHROUGH_MINUTES, compute_base_features  # noqa: E402
+from muletrace.features import (  # noqa: E402
+    NO_PASSTHROUGH_MINUTES,
+    compute_base_features,
+    compute_graph_features,
+)
 
 
 def test_tiny_six_transaction_example():
@@ -85,3 +89,56 @@ def test_tiny_six_transaction_example():
     assert feat.loc["S1", "forward_ratio"] == 0.0
     assert feat.loc["S1", "passthrough_median_min"] == NO_PASSTHROUGH_MINUTES
     assert feat.loc["S1", "shared_device_accounts"] == 0
+
+
+def test_three_account_cycle():
+    accounts = pd.DataFrame({"account_id": ["A", "B", "C", "X"]})
+    txns = pd.DataFrame(
+        {
+            "txn_id": ["T1", "T2", "T3", "T4"],
+            "from_account": ["A", "B", "C", "X"],
+            "to_account": ["B", "C", "A", "A"],
+            "amount_inr": [5000.0, 4800.0, 4500.0, 500.0],
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-05 10:00:00",
+                    "2025-01-05 10:15:00",
+                    "2025-01-05 10:30:00",
+                    "2025-01-05 11:00:00",
+                ]
+            ),
+            "channel": ["UPI"] * 4,
+        }
+    )
+    gf = compute_graph_features(accounts, txns).set_index("account_id")
+    assert gf.loc["A", "in_cycle"] == 1
+    assert gf.loc["B", "in_cycle"] == 1
+    assert gf.loc["C", "in_cycle"] == 1
+    assert gf.loc["X", "in_cycle"] == 0
+
+
+def test_four_hop_passthrough_chain():
+    accounts = pd.DataFrame({"account_id": ["A", "B", "C", "D", "E", "Z"]})
+    # A -> B -> C -> D -> E, each hop forwards >=70% within 60 min (4 hops)
+    txns = pd.DataFrame(
+        {
+            "txn_id": ["T1", "T2", "T3", "T4", "T5"],
+            "from_account": ["A", "B", "C", "D", "Z"],
+            "to_account": ["B", "C", "D", "E", "Z"],
+            "amount_inr": [10000.0, 9500.0, 9000.0, 8500.0, 500.0],
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-05 10:00:00",
+                    "2025-01-05 10:10:00",
+                    "2025-01-05 10:20:00",
+                    "2025-01-05 10:30:00",
+                    "2025-01-05 12:00:00",
+                ]
+            ),
+            "channel": ["UPI"] * 5,
+        }
+    )
+    gf = compute_graph_features(accounts, txns).set_index("account_id")
+    for acc in ["A", "B", "C", "D", "E"]:
+        assert gf.loc[acc, "chain_depth"] == 4
+    assert gf.loc["Z", "chain_depth"] == 0

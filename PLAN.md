@@ -236,19 +236,19 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 - [x] **1.1 Feature engineering.** Implement F01 to F11 in `features.py` (vectorized pandas; no per-row Python loops over all transactions). Output one row per account.
   *Done when:* a script prints the feature table shape (8000 rows) and no NaN except documented ones; unit test on a tiny hand-made 6-transaction example checks forward_ratio, passthrough_median_min and max_senders_2h.
-- [ ] **1.2 Graph features.** Implement F12 (cycles) and F13 (chain depth) using networkx. Keep runtime under 60 seconds.
+- [x] **1.2 Graph features.** Implement F12 (cycles) and F13 (chain depth) using networkx. Keep runtime under 60 seconds.
   *Done when:* tests on a 3-account loop and a 4-hop chain return in_cycle=1 and chain_depth=4.
-- [ ] **1.3 Rule scoring and dampeners.** `rules.py` implements 4.2 including the neighbor_risk second pass (F14). Return both the score and per-signal contributions. Rule weights may be tuned on the training split only; freeze them (save in `artifacts/config.json`) before Step 1.6.
+- [x] **1.3 Rule scoring and dampeners.** `rules.py` implements 4.2 including the neighbor_risk second pass (F14). Return both the score and per-signal contributions. Rule weights may be tuned on the training split only; freeze them (save in `artifacts/config.json`) before Step 1.6.
   *Done when:* a busy-shop example scores LOW and a hand-made fast pass-through chain scores HIGH (tests).
-- [ ] **1.4 Reasons.** `explain.py` turns the top 3 contributions into sentences with real numbers (4.3).
+- [x] **1.4 Reasons.** `explain.py` turns the top 3 contributions into sentences with real numbers (4.3).
   *Done when:* reasons for 5 sample accounts read naturally and contain correct numbers.
-- [ ] **1.5 ML model and final score.** `model.py`: group split (4.5), out-of-fold `ALERT_THRESHOLD` selection using `GroupKFold(n_splits=5)` on the training split (grouped by `ring_id`, normal accounts in random groups) — train 5 models, collect out-of-fold `ml_prob`, compute out-of-fold `final_score`, pick the lowest threshold with out-of-fold false-alert rate <= 1% maximizing F1 — then fit the final Random Forest on all training data. `scoring.py`: blend into `final_score`, bands, `ALERT_THRESHOLD`. Freeze rule weights and threshold in `artifacts/config.json` before Step 1.6. Save `model.joblib` and `config.json`.
+- [x] **1.5 ML model and final score.** `model.py`: group split (4.5), out-of-fold `ALERT_THRESHOLD` selection using `GroupKFold(n_splits=5)` on the training split (grouped by `ring_id`, normal accounts in random groups) — train 5 models, collect out-of-fold `ml_prob`, compute out-of-fold `final_score`, pick the lowest threshold with out-of-fold false-alert rate <= 1% maximizing F1 — then fit the final Random Forest on all training data. `scoring.py`: blend into `final_score`, bands, `ALERT_THRESHOLD`. Freeze rule weights and threshold in `artifacts/config.json` before Step 1.6. Save `model.joblib` and `config.json`.
   *Done when:* training runs without errors and the split sizes (rings, accounts) are printed.
-- [ ] **1.6 Evaluation.** `evaluate.py`: metrics in 4.6 on the TEST split (evaluated once, with no retuning afterwards), rule-only baseline, per-pattern recall, hard-negative table, latency. Save `metrics.json`.
+- [x] **1.6 Evaluation.** `evaluate.py`: metrics in 4.6 on the TEST split (evaluated once, with no retuning afterwards), rule-only baseline, per-pattern recall, hard-negative table, latency. Save `metrics.json`.
   *Done when:* `metrics.json` exists with every key from 4.6. **Report the numbers honestly even if they are weaker than training results. Do not tune on the test split.**
-- [ ] **1.7 Reactive tracing.** `trace.py` implements 4.7.
+- [x] **1.7 Reactive tracing.** `trace.py` implements 4.7.
   *Done when:* a test traces a known mule ring transaction and returns hops in time order with gap_minutes, capped at 40 nodes.
-- [ ] **1.8 Precompute script.** `scripts/precompute.py` runs everything and writes `artifacts/features.csv`, `scores.csv` (account_id, rule_score, ml_prob, final_score, band, flagged), `reasons.json`, `metrics.json`, `config.json`, `model.joblib`. Print a timing summary.
+- [x] **1.8 Precompute script.** `scripts/precompute.py` runs everything and writes `artifacts/features.csv`, `scores.csv` (account_id, rule_score, ml_prob, final_score, band, flagged), `reasons.json`, `metrics.json`, `config.json`, `model.joblib`. Print a timing summary.
   *Done when:* running it from a clean checkout recreates all artifacts in under 3 minutes.
 
 ### Phase 2: User interface (match `DESIGN_NOTES.md` and `design/`)
@@ -318,3 +318,10 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-27 | 0.2 | `.gitignore`, `.env.example`, `README.md`, `.streamlit/config.toml`, `app.py`, `requirements.txt`, folder scaffold, `.venv` (Python 3.11.9) | `python --version` = 3.11.9; all Section 2 imports OK; `git check-ignore .env .venv` verified; stub `app.py` smoke-tested | Pass |
 | 2026-12-27 | 0.3 | `src/muletrace/config.py`, `src/muletrace/data_loader.py`, `tests/test_data_loader.py` | `pytest tests/test_data_loader.py` (6/6 passed); `load_transactions()` loaded 110,711 rows in 0.231s (<2s) | Pass |
 | 2026-12-27 | 1.1 | `src/muletrace/features.py`, `tests/test_features.py` | `pytest tests/test_features.py` (1/1 passed); full dataset shape `(8000, 18)` in 0.59s, 0 NaNs | Pass |
+| 2026-12-27 | 1.2 | `src/muletrace/features.py`, `tests/test_features.py` | `pytest tests/test_features.py` (3/3 passed); full dataset `(8000, 3)` in 46.64s (<60s), `in_cycle==1`: 296 | Pass |
+| 2026-12-27 | 1.3 | `src/muletrace/rules.py`, `tests/test_rules.py` | `pytest tests/test_rules.py` (3/3 passed): busy shop LOW, fast pass-through chain HIGH, payroll dampener verified | Pass |
+| 2026-12-27 | 1.4 | `src/muletrace/explain.py` | Verified 5 sample accounts (3 HIGH, 2 LOW) with real feature values; natural wording, no forbidden terms | Pass |
+| 2026-12-27 | 1.5 | `src/muletrace/scoring.py`, `src/muletrace/model.py`, `artifacts/model.joblib`, `artifacts/config.json` | 14 train / 6 test rings (`5604` / `2396` accts); 5-fold `GroupKFold` OOF threshold=`34` (F1=`0.8627`, FAR=`0.13%`); frozen before Step 1.6 | Pass |
+| 2026-12-27 | 1.6 | `src/muletrace/evaluate.py`, `artifacts/metrics.json` | Single held-out TEST eval: P=`89.66%`, R=`65.00%`, FAR=`0.13%`, F1=`0.7536`, PR-AUC=`0.8036` (vs rule-only F1=`0.5208`); 0.087s latency | Pass |
+| 2026-12-27 | 1.7 | `src/muletrace/trace.py`, `tests/test_trace.py` | `pytest tests/test_trace.py` (2/2 passed): chronological timeline, `gap_minutes`, end-of-trail, shared devices, 40-node cap | Pass |
+| 2026-12-27 | 1.8 | `scripts/precompute.py`, `artifacts/*` (6 files) | Full end-to-end run completed in `63.19s` (<3 min); all 6 artifacts generated cleanly | Pass |
