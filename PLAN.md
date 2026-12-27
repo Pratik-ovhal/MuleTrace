@@ -272,7 +272,7 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
   *Done when:* all tests pass.
 - [x] **3.2 Secret scan.** Write `scripts/check_secrets.py` (Section 6) and run it. Confirm `git check-ignore .env` prints `.env`. Review `git ls-files` for anything that should not be public.
   *Done when:* the scan reports no findings and ignored files are confirmed.
-- [ ] **3.3 Documentation.** `README.md`: problem, solution, architecture diagram (text or mermaid), how to run (PowerShell commands), dataset description and limitations (copy from the dataset README), metrics honesty note, team HyperNode.
+- [x] **3.3 Documentation.** `README.md`: problem, solution, architecture diagram (text or mermaid), how to run (PowerShell commands), dataset description and limitations (copy from the dataset README), metrics honesty note, team HyperNode.
   *Done when:* a new person can run the app from the README alone.
 
 ### Phase 4: Deployment
@@ -333,3 +333,4 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-27 | 2.6 | `pages/1..4_*.py` (replaced `use_container_width` with `width="stretch"`) | Wording audit: 0 forbidden words; 4/4 footers; 8 `@st.cache_data` loaders; `AppTest` walkthrough: 4/4 pages `exceptions=0 OK` | Pass |
 | 2026-12-27 | 3.1 | `tests/test_label_isolation.py`, `tests/test_edge_cases.py`, `src/muletrace/features.py` (empty-txns dtype fix) | `.venv\Scripts\pytest.exe -v` → `22 passed in 1.73s` (incl. AST label isolation & Rule 7 wording tests) | Pass |
 | 2026-12-27 | 3.2 | `scripts/check_secrets.py` | `SECRET SCAN PASSED: 0 findings`; `git check-ignore` confirmed `.env`, `.env.local`, `.streamlit/secrets.toml`, `.venv`; `git ls-files` reviewed clean | Pass |
+| 2026-12-27 | 3.3 | `README.md` | Verified complete problem, solution, mermaid diagram, PowerShell setup, dataset details/limitations, honest TEST metrics note, team HyperNode | Pass |
