@@ -167,9 +167,8 @@ if txns_df is None or txns_df.empty:
     render_footer()
     st.stop()
 
-# 4. Hint or 5. Money trail
+# 4. Money trail (banner is already rendered above the table)
 if not selected_txn_id:
-    st.caption("Select a transaction to see its money trail.")
     render_footer()
     st.stop()
 

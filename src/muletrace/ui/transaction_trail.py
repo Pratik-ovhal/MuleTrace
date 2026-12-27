@@ -14,7 +14,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from muletrace.trace import find_transaction, list_account_transactions, trace_money_trail
-from muletrace.ui.components import render_reason_list, render_section_head, risk_badge_html
+from muletrace.ui.components import (
+    hint_banner,
+    render_reason_list,
+    render_section_head,
+    risk_badge_html,
+)
 from muletrace.ui.data_cache import (
     get_devices,
     get_features,
@@ -100,6 +105,9 @@ def render_transactions_table(
     noun = "transaction" if n_txns == 1 else "transactions"
     render_section_head(heading, f"{n_txns:,} {noun}")
 
+    # Reserve callout slot directly above the transactions table
+    banner_slot = st.empty()
+
     display_df = pd.DataFrame(
         {
             "Transaction ID": txns_df["txn_id"].astype(str),
@@ -127,11 +135,27 @@ def render_transactions_table(
     if selection_event is not None and hasattr(selection_event, "selection"):
         selected_rows = list(selection_event.selection.get("rows", []))
 
+    selected_txn_id: str | None = None
     if selected_rows:
         row_idx = int(selected_rows[0])
         if 0 <= row_idx < len(txns_df):
-            return str(txns_df.iloc[row_idx]["txn_id"])
-    return None
+            selected_txn_id = str(txns_df.iloc[row_idx]["txn_id"])
+
+    if selected_txn_id:
+        banner_slot.markdown(
+            hint_banner("success", f"Showing money trail for {selected_txn_id}"),
+            unsafe_allow_html=True,
+        )
+    else:
+        banner_slot.markdown(
+            hint_banner(
+                "info",
+                "Check the box next to a transaction to see its money trail.",
+                "Each row is one payment. The trail shows where that money went next.",
+            ),
+            unsafe_allow_html=True,
+        )
+    return selected_txn_id
 
 
 def render_money_trail_panel(

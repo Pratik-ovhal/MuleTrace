@@ -78,7 +78,7 @@ def render_reason_list(reasons: Iterable[str], band: str = "HIGH") -> None:
 
 
 def render_sidebar_brand() -> None:
-    """Render flat geometric MuleTrace mark (two linked hops) and wordmark."""
+    """Render flat geometric MuleTrace mark (two linked hops) and wordmark at top of sidebar."""
     logo_svg = (
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
         '<line x1="5" y1="17" x2="12" y2="7" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round"/>'
@@ -92,30 +92,36 @@ def render_sidebar_brand() -> None:
         st.markdown(
             f'<div class="mt-brand">{logo_svg}'
             f'<div><div class="mt-brand-title">MuleTrace</div>'
-            f'<div class="mt-brand-sub">Fraud operations</div></div></div>'
-            f'<div class="mt-divider-rail"></div>',
+            f'<div class="mt-brand-sub">Fraud operations</div></div></div>',
             unsafe_allow_html=True,
         )
 
 
-def render_sidebar_footer(open_alerts_count: int | None = None) -> None:
-    """Render quiet open alert tally and team metadata in the sidebar footer."""
-    with st.sidebar:
-        count_html = (
-            f'<div class="mt-sidebar-count"><span>Open alerts</span>'
-            f'<strong>{open_alerts_count:,}</strong></div>'
-            if open_alerts_count is not None
-            else ""
+def hint_banner(kind: str, title: str, subtitle: str = "") -> str:
+    """Return HTML for an accessible callout banner (icon + bold title + optional subtitle)."""
+    is_success = str(kind).lower() == "success"
+    cls = "mt-hint-success" if is_success else "mt-hint-info"
+    if is_success:
+        icon_svg = (
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+            '<circle cx="12" cy="12" r="9" stroke="#166534" stroke-width="2" fill="#FFFFFF"/>'
+            '<path d="M8 12.5l2.5 2.5L16 9.5" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+            '</svg>'
         )
-        st.markdown(
-            f'<div class="mt-sidebar-footer">'
-            f'<div class="mt-divider-rail"></div>'
-            f'{count_html}'
-            f'<div>Team HyperNode</div>'
-            f'<div>INCURSION 2027 · FZ-2</div>'
-            f'</div>',
-            unsafe_allow_html=True,
+    else:
+        icon_svg = (
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+            '<rect x="3" y="3" width="18" height="18" rx="4" stroke="#0F766E" stroke-width="2" fill="#FFFFFF"/>'
+            '<path d="M7.5 12.2l3 3 6-6.2" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+            '</svg>'
         )
+    sub_html = f'<p class="mt-hint-sub">{html.escape(subtitle)}</p>' if subtitle else ""
+    return (
+        f'<div class="mt-hint-banner {cls}" role="status">'
+        f'<span class="mt-hint-icon">{icon_svg}</span>'
+        f'<div><p class="mt-hint-title">{html.escape(title)}</p>{sub_html}</div>'
+        f'</div>'
+    )
 
 
 def render_top_bar() -> None:

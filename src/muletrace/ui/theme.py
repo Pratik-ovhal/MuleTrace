@@ -262,7 +262,8 @@ def inject_theme() -> None:
     section[data-testid="stSidebar"] [data-testid="stSidebarNav"] {
         padding-top: var(--sp-50);
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"],
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] {
         border-radius: var(--rad-8);
         margin: var(--sp-25) 0;
         padding: var(--sp-75) var(--sp-100);
@@ -270,25 +271,34 @@ def inject_theme() -> None:
         transition: background-color 240ms var(--ease-base),
                     color 240ms var(--ease-base);
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"] p {
         color: var(--text-rail-muted) !important;
         font-size: 14px;
         line-height: 20px;
         font-weight: 500;
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover {
         background-color: var(--surface-rail-hover);
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover span {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:hover span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover p {
         color: var(--text-rail) !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"],
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
         background-color: var(--surface-rail-selected);
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] p {
         color: var(--text-rail) !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:focus-visible {
+    section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"]:focus-visible,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:focus-visible {
         outline: 2px solid var(--text-rail);
         outline-offset: 2px;
     }
@@ -312,34 +322,6 @@ def inject_theme() -> None:
         line-height: 16px;
         font-weight: 400;
         color: var(--text-rail-muted);
-    }
-    .mt-divider-rail {
-        height: 1px;
-        background: var(--border-rail);
-        margin: 0 0 var(--sp-100) 0;
-    }
-    .mt-sidebar-footer {
-        margin-top: var(--sp-400);
-        padding: 0 var(--sp-75);
-        font-size: 12px;
-        line-height: 16px;
-        color: var(--text-rail-muted);
-    }
-    .mt-sidebar-count {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: var(--sp-75) 0 var(--sp-100) 0;
-        margin-bottom: var(--sp-75);
-        font-size: 12px;
-        line-height: 16px;
-        color: var(--text-rail-muted);
-    }
-    .mt-sidebar-count strong {
-        font-family: var(--font-mono);
-        font-weight: 500;
-        font-variant-numeric: tabular-nums;
-        color: var(--text-rail);
     }
 
     /* Top bar metadata */
@@ -660,6 +642,55 @@ def inject_theme() -> None:
         border: 1px solid var(--border-primary);
         border-radius: var(--rad-16);
         padding: var(--sp-200);
+    }
+
+    /* Eye-catching transaction hint / status banner */
+    @keyframes mt-banner-pulse {
+        0% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.32); }
+        50% { box-shadow: 0 0 0 6px rgba(15, 118, 110, 0.0); }
+        100% { box-shadow: 0 0 0 0 rgba(15, 118, 110, 0.0); }
+    }
+    .mt-hint-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--sp-100);
+        padding: var(--sp-100) var(--sp-200);
+        border-radius: var(--rad-12);
+        margin: 0 0 var(--sp-100) 0;
+    }
+    .mt-hint-info {
+        background: #EBF6F5;
+        border: 1px solid #B7DDD9;
+        border-left: 5px solid #0F766E;
+        color: #134E4A;
+        animation: mt-banner-pulse 1.8s var(--ease-base) 1;
+    }
+    .mt-hint-success {
+        background: var(--surface-success-subtle);
+        border: 1px solid #B7E4C7;
+        border-left: 5px solid var(--action-primary);
+        color: var(--text-success);
+    }
+    .mt-hint-icon {
+        flex-shrink: 0;
+        margin-top: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mt-hint-title {
+        font-size: 16px;
+        line-height: 22px;
+        font-weight: 700;
+        margin: 0;
+        color: #111827;
+    }
+    .mt-hint-sub {
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        margin: 2px 0 0 0;
+        color: var(--text-secondary);
     }
 
     @media (prefers-reduced-motion: reduce) {

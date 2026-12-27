@@ -164,7 +164,6 @@ if txns_df is None or txns_df.empty:
     st.stop()
 
 if not selected_txn_id:
-    st.caption("Select a transaction to see its money trail.")
     render_footer()
     st.stop()
 
