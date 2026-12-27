@@ -229,7 +229,7 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
   *Done when:* `DESIGN_NOTES.md` covers all 4 screens and the global style.
 - [x] **0.2 Scaffold.** Create the folder structure (Section 5), `.gitignore` (Section 6), `.env.example`, empty `README.md`, `.streamlit/config.toml` with the Stitch colors, a virtual environment (`python -m venv .venv`), install the Section 2 libraries, write pinned `requirements.txt`. `git init` and make a first commit only after `.gitignore` exists.
   *Done when:* `streamlit hello` or a stub `app.py` runs, and `git status` shows `.env` and `.venv` are not tracked.
-- [ ] **0.3 Config and data loader.** `config.py` (paths, thresholds, constants) and `data_loader.py` (load and validate the 3 non-label CSVs with proper dtypes, parse timestamps; a separate function `load_labels()` used only by training and evaluation). Add `tests/test_data_loader.py`.
+- [x] **0.3 Config and data loader.** `config.py` (paths, thresholds, constants) and `data_loader.py` (load and validate the 3 non-label CSVs with proper dtypes, parse timestamps; a separate function `load_labels()` used only by training and evaluation). Add `tests/test_data_loader.py`.
   *Done when:* test passes and loading all 110k transactions takes under 2 seconds.
 
 ### Phase 1: Detection engine
@@ -316,3 +316,4 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 |---|---|---|---|---|
 | 2026-12-27 | 0.1 | `PLAN.md` (Rule 13, OOF threshold, frozen weights, Alerts/pyvis updates), `DESIGN_NOTES.md` | Inspected all 4 `screen.png`, `code.html`, and `muletrace_design_system.md`; verified all 4 screens & global tokens documented | Pass |
 | 2026-12-27 | 0.2 | `.gitignore`, `.env.example`, `README.md`, `.streamlit/config.toml`, `app.py`, `requirements.txt`, folder scaffold, `.venv` (Python 3.11.9) | `python --version` = 3.11.9; all Section 2 imports OK; `git check-ignore .env .venv` verified; stub `app.py` smoke-tested | Pass |
+| 2026-12-27 | 0.3 | `src/muletrace/config.py`, `src/muletrace/data_loader.py`, `tests/test_data_loader.py` | `pytest tests/test_data_loader.py` (6/6 passed); `load_transactions()` loaded 110,711 rows in 0.231s (<2s) | Pass |
