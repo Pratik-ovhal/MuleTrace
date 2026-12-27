@@ -234,7 +234,7 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 ### Phase 1: Detection engine
 
-- [ ] **1.1 Feature engineering.** Implement F01 to F11 in `features.py` (vectorized pandas; no per-row Python loops over all transactions). Output one row per account.
+- [x] **1.1 Feature engineering.** Implement F01 to F11 in `features.py` (vectorized pandas; no per-row Python loops over all transactions). Output one row per account.
   *Done when:* a script prints the feature table shape (8000 rows) and no NaN except documented ones; unit test on a tiny hand-made 6-transaction example checks forward_ratio, passthrough_median_min and max_senders_2h.
 - [ ] **1.2 Graph features.** Implement F12 (cycles) and F13 (chain depth) using networkx. Keep runtime under 60 seconds.
   *Done when:* tests on a 3-account loop and a 4-hop chain return in_cycle=1 and chain_depth=4.
@@ -317,3 +317,4 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-27 | 0.1 | `PLAN.md` (Rule 13, OOF threshold, frozen weights, Alerts/pyvis updates), `DESIGN_NOTES.md` | Inspected all 4 `screen.png`, `code.html`, and `muletrace_design_system.md`; verified all 4 screens & global tokens documented | Pass |
 | 2026-12-27 | 0.2 | `.gitignore`, `.env.example`, `README.md`, `.streamlit/config.toml`, `app.py`, `requirements.txt`, folder scaffold, `.venv` (Python 3.11.9) | `python --version` = 3.11.9; all Section 2 imports OK; `git check-ignore .env .venv` verified; stub `app.py` smoke-tested | Pass |
 | 2026-12-27 | 0.3 | `src/muletrace/config.py`, `src/muletrace/data_loader.py`, `tests/test_data_loader.py` | `pytest tests/test_data_loader.py` (6/6 passed); `load_transactions()` loaded 110,711 rows in 0.231s (<2s) | Pass |
+| 2026-12-27 | 1.1 | `src/muletrace/features.py`, `tests/test_features.py` | `pytest tests/test_features.py` (1/1 passed); full dataset shape `(8000, 18)` in 0.59s, 0 NaNs | Pass |
