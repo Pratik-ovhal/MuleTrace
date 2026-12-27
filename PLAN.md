@@ -268,9 +268,9 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 ### Phase 3: Quality and security
 
-- [ ] **3.1 Tests.** Add tests for feature edge cases, rules, trace, and **label isolation** (a test that fails if any module except `model.py` and `evaluate.py` references `labels.csv` or `load_labels`). Run `pytest`.
+- [x] **3.1 Tests.** Add tests for feature edge cases, rules, trace, and **label isolation** (a test that fails if any module except `model.py` and `evaluate.py` references `labels.csv` or `load_labels`). Run `pytest`.
   *Done when:* all tests pass.
-- [ ] **3.2 Secret scan.** Write `scripts/check_secrets.py` (Section 6) and run it. Confirm `git check-ignore .env` prints `.env`. Review `git ls-files` for anything that should not be public.
+- [x] **3.2 Secret scan.** Write `scripts/check_secrets.py` (Section 6) and run it. Confirm `git check-ignore .env` prints `.env`. Review `git ls-files` for anything that should not be public.
   *Done when:* the scan reports no findings and ignored files are confirmed.
 - [ ] **3.3 Documentation.** `README.md`: problem, solution, architecture diagram (text or mermaid), how to run (PowerShell commands), dataset description and limitations (copy from the dataset README), metrics honesty note, team HyperNode.
   *Done when:* a new person can run the app from the README alone.
@@ -331,3 +331,5 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-27 | 2.4 | `pages/3_Account_Review.py` | Syntax verified; dynamic default pair matches `features.csv` (`ACC001600`: 100 HIGH, 17.6m hold vs `ACC007329`: 13 LOW shopkeeper, 4226.4m hold) | Pass |
 | 2026-12-27 | 2.5 | `pages/4_Model_Performance.py` | Syntax verified; 4 KPI cards (incl. F1), 2×2 confusion matrix, rules-only vs rules+ML, per-pattern recall, hard-neg table, latency; 0 hardcoded metrics | Pass |
 | 2026-12-27 | 2.6 | `pages/1..4_*.py` (replaced `use_container_width` with `width="stretch"`) | Wording audit: 0 forbidden words; 4/4 footers; 8 `@st.cache_data` loaders; `AppTest` walkthrough: 4/4 pages `exceptions=0 OK` | Pass |
+| 2026-12-27 | 3.1 | `tests/test_label_isolation.py`, `tests/test_edge_cases.py`, `src/muletrace/features.py` (empty-txns dtype fix) | `.venv\Scripts\pytest.exe -v` → `22 passed in 1.73s` (incl. AST label isolation & Rule 7 wording tests) | Pass |
+| 2026-12-27 | 3.2 | `scripts/check_secrets.py` | `SECRET SCAN PASSED: 0 findings`; `git check-ignore` confirmed `.env`, `.env.local`, `.streamlit/secrets.toml`, `.venv`; `git ls-files` reviewed clean | Pass |

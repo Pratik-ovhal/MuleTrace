@@ -202,8 +202,9 @@ def compute_base_features(
     tx = transactions.copy()
     tx["from_account"] = tx["from_account"].astype(str)
     tx["to_account"] = tx["to_account"].astype(str)
+    tx["timestamp"] = pd.to_datetime(tx["timestamp"])
     tx["is_night"] = (tx["timestamp"].dt.hour < 5).astype(np.int64)
-    tx["is_round"] = np.isclose(tx["amount_inr"] % 100.0, 0.0, atol=1e-6).astype(np.int64)
+    tx["is_round"] = np.isclose(tx["amount_inr"].astype(float) % 100.0, 0.0, atol=1e-6).astype(np.int64)
 
     # F01, F02, F03: incoming and outgoing aggregates
     in_agg = tx.groupby("to_account", sort=False).agg(
@@ -264,7 +265,9 @@ def compute_base_features(
     # F09: account_age_days, is_new
     in_first = in_agg["in_first_ts"].reindex(idx)
     out_first = out_agg["out_first_ts"].reindex(idx)
-    first_ts = in_first.combine(out_first, lambda a, b: min(a, b) if pd.notna(a) and pd.notna(b) else (a if pd.notna(a) else b))
+    first_ts = pd.to_datetime(
+        in_first.combine(out_first, lambda a, b: min(a, b) if pd.notna(a) and pd.notna(b) else (a if pd.notna(a) else b))
+    )
     created_dt = pd.to_datetime(created_map.reindex(idx))
     age_days = (first_ts - created_dt).dt.total_seconds() / 86400.0
     # Accounts with zero transactions have NaN account_age_days (documented); clip active accounts >= 0
