@@ -328,9 +328,9 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 ### Phase 5: Bonus (only if the user asks, in this order)
 
-- [ ] **5.1 Fund-flow replay:** a time slider on the Trace page that reveals transfers in order.
-- [ ] **5.2 Investigator case summary:** a template-based text summary (no LLM, no API key) and a "Download case summary" button.
-- [ ] **5.3 Graph export:** download the traced network as GraphML or CSV.
+- [x] **5.1 Fund-flow replay:** a time slider on the Trace page that reveals transfers in order.
+- [x] **5.2 Investigator case summary:** a template-based text summary (no LLM, no API key) and a "Download case summary" button.
+- [x] **5.3 Graph export:** download the traced network as GraphML or CSV.
 
 ---
 
@@ -388,3 +388,4 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-29 | 4.2 | `PLAN.md` | `check_secrets.py` (`0 findings`), `git check-ignore .env` (`.env`), `git ls-files` confirmed `data/`, `artifacts/`, `static/fonts/`, `.streamlit/config.toml` tracked and `.env` excluded; user pushed `master` (`e0da089`) to `https://github.com/Pratik-ovhal/MuleTrace.git` | Pass |
 | 2026-12-29 | 4.3 | `src/muletrace/ui/theme.py`, `PLAN.md` | Live URL `https://muletrace-incursion.streamlit.app/` smoke-tested across all 4 pages; `/app/static/fonts/` failed on Cloud (OTS HTML fallback), so switched to cached base64 `@font-face` woff2 embedding (`_build_font_face_css`); re-verified live URL after hard reload with 0 OTS/font errors and all 4 pages OK | Pass |
 | 2026-12-29 | 4.4 | `DEMO_SCRIPT.md`, `PLAN.md` | Verified all demo IDs (`ACC001600`, `ACC007329`, `ACC005273`, `TXN000093898`) and test-split `metrics.json` numbers against artifacts and `AppTest`; `pytest -q` (`28 passed`), `check_secrets.py` (`0 findings`); ticked Phase 4 & Section 8 final checklist | Pass |
+| 2026-12-29 | 5.1–5.3 | `src/muletrace/exports.py`, `src/muletrace/ui/transaction_trail.py`, `tests/test_bonus_exports.py`, `PLAN.md` | Implemented chronological fund-flow replay slider, deterministic template case summary + preview + download button, and CSV + GraphML network exports; `pytest -v` (`32 passed in 6.15s`), `audit_ui.py` (`0 findings`), `check_secrets.py` (`0 findings`) | Pass |

@@ -13,6 +13,12 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+from muletrace.exports import (
+    build_case_summary,
+    build_trace_csv,
+    build_trace_graphml,
+    filter_trace_by_step,
+)
 from muletrace.trace import find_transaction, list_account_transactions, trace_money_trail
 from muletrace.ui.components import (
     hint_banner,
@@ -183,14 +189,35 @@ def render_money_trail_panel(
     onward_edges = [e for e in trace_result["edges"] if str(e["txn_id"]) != str(selected_txn_id)]
     no_onward = len(onward_edges) == 0
 
+    full_timeline = list(trace_result.get("timeline", []))
+    active_trace = trace_result
+
     graph_col, panel_col = st.columns([8, 4], gap="medium")
 
     with graph_col:
-        n_nodes = len(trace_result["nodes"])
-        n_edges = len(trace_result["edges"])
-        n_dev = len(trace_result["shared_devices"])
+        if not no_onward and len(full_timeline) > 1:
+            replay_step = st.slider(
+                "Fund flow replay (transfers in order)",
+                min_value=1,
+                max_value=len(full_timeline),
+                value=len(full_timeline),
+                key=f"{state_prefix}_replay_{selected_txn_id}",
+            )
+            active_trace = filter_trace_by_step(trace_result, replay_step)
+            latest_edge = active_trace["timeline"][-1]
+            st.markdown(
+                f'<div class="caption-5" style="color:var(--mt-ink-secondary);margin-bottom:8px;">'
+                f'Showing transfer {replay_step} of {len(full_timeline)} · '
+                f'{html.escape(format_timestamp(latest_edge["timestamp"]))}'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
+        n_nodes = len(active_trace["nodes"])
+        n_edges = len(active_trace["edges"])
+        n_dev = len(active_trace["shared_devices"])
         meta_txt = f"{n_nodes} connected nodes · {n_edges} transfers · {n_dev} shared devices · {elapsed_ms:.0f} ms"
-        if trace_result.get("capped"):
+        if active_trace.get("capped"):
             meta_txt += " · capped at 40"
 
         st.markdown(
@@ -221,7 +248,7 @@ def render_money_trail_panel(
             graph_html = build_trace_graph_html(single_node_trace, height_px=340)
             components.html(graph_html, height=348, scrolling=False)
         else:
-            graph_html = build_trace_graph_html(trace_result, height_px=420)
+            graph_html = build_trace_graph_html(active_trace, height_px=420)
             components.html(graph_html, height=428, scrolling=False)
 
         # Inline legend strip inside full-perimeter inner tile
@@ -329,9 +356,9 @@ def render_money_trail_panel(
 
     # Timeline of hops full-width below graph + panel
     if not no_onward:
-        timeline = trace_result["timeline"]
-        elapsed_str = format_minutes(float(trace_result["total_elapsed_minutes"]))
-        max_hop = int(trace_result["max_hop_reached"])
+        timeline = active_trace["timeline"]
+        elapsed_str = format_minutes(float(active_trace["total_elapsed_minutes"]))
+        max_hop = int(active_trace["max_hop_reached"])
         render_section_head("Timeline of hops", f"{elapsed_str} across {max_hop} hops")
 
         cards_html = ""
@@ -366,3 +393,42 @@ def render_money_trail_panel(
                     }
                 )
                 st.dataframe(show_tl, width="stretch", hide_index=True)
+
+    # Investigator case summary & network exports (Phase 5.2 & 5.3)
+    render_section_head("Case summary and exports", "Template summary and network files")
+    dispositions = st.session_state.get("dispositions", {})
+    summary_text = build_case_summary(active_trace, reasons_map, dispositions=dispositions)
+    csv_text = build_trace_csv(active_trace)
+    graphml_text = build_trace_graphml(active_trace)
+
+    dl1, dl2, dl3 = st.columns(3)
+    with dl1:
+        st.download_button(
+            "Download case summary",
+            data=summary_text,
+            file_name=f"case_summary_{selected_txn_id}.txt",
+            mime="text/plain",
+            width="stretch",
+            key=f"{state_prefix}_dl_summary_{selected_txn_id}",
+        )
+    with dl2:
+        st.download_button(
+            "Download trail CSV",
+            data=csv_text,
+            file_name=f"trail_{selected_txn_id}.csv",
+            mime="text/csv",
+            width="stretch",
+            key=f"{state_prefix}_dl_csv_{selected_txn_id}",
+        )
+    with dl3:
+        st.download_button(
+            "Download GraphML",
+            data=graphml_text,
+            file_name=f"trail_{selected_txn_id}.graphml",
+            mime="application/graphml+xml",
+            width="stretch",
+            key=f"{state_prefix}_dl_graphml_{selected_txn_id}",
+        )
+
+    with st.expander("Preview investigator case summary", expanded=False):
+        st.code(summary_text, language=None)
