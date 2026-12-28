@@ -7,7 +7,42 @@ All colors, spacings, radii, fonts, and motion values live here as CSS variables
 
 from __future__ import annotations
 
+import base64
+from pathlib import Path
+
 import streamlit as st
+
+_FONTS_DIR = Path(__file__).resolve().parents[3] / "static" / "fonts"
+
+
+@st.cache_resource
+def _build_font_face_css() -> str:
+    """Read local woff2 fonts once and embed as base64 data URIs (works on Streamlit Cloud)."""
+    specs = [
+        ("Manrope", 400, "manrope-400.woff2"),
+        ("Manrope", 500, "manrope-500.woff2"),
+        ("Manrope", 600, "manrope-600.woff2"),
+        ("Geist Mono", 400, "geist-mono-400.woff2"),
+        ("Geist Mono", 500, "geist-mono-500.woff2"),
+    ]
+    blocks: list[str] = []
+    for family, weight, filename in specs:
+        font_path = _FONTS_DIR / filename
+        if font_path.exists():
+            b64 = base64.b64encode(font_path.read_bytes()).decode("ascii")
+            src = f'url("data:font/woff2;base64,{b64}") format("woff2")'
+        else:
+            src = f'url("/app/static/fonts/{filename}") format("woff2")'
+        blocks.append(
+            f'@font-face {{\n'
+            f'    font-family: "{family}";\n'
+            f'    src: {src};\n'
+            f'    font-weight: {weight};\n'
+            f'    font-style: normal;\n'
+            f'    font-display: swap;\n'
+            f'}}'
+        )
+    return "\n".join(blocks)
 
 # Canonical dark-theme hex tokens (flat colors only, zero gradients)
 COLORS = {
@@ -56,44 +91,12 @@ COLORS = {
 
 def inject_theme() -> None:
     """Inject self-hosted @font-face rules, CSS tokens, named text styles, and dark base styles."""
-    css = """
-    <style>
-    /* Self-hosted fonts (zero Google Fonts network requests at runtime) */
-    @font-face {
-        font-family: "Manrope";
-        src: url("/app/static/fonts/manrope-400.woff2") format("woff2");
-        font-weight: 400;
-        font-style: normal;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: "Manrope";
-        src: url("/app/static/fonts/manrope-500.woff2") format("woff2");
-        font-weight: 500;
-        font-style: normal;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: "Manrope";
-        src: url("/app/static/fonts/manrope-600.woff2") format("woff2");
-        font-weight: 600;
-        font-style: normal;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: "Geist Mono";
-        src: url("/app/static/fonts/geist-mono-400.woff2") format("woff2");
-        font-weight: 400;
-        font-style: normal;
-        font-display: swap;
-    }
-    @font-face {
-        font-family: "Geist Mono";
-        src: url("/app/static/fonts/geist-mono-500.woff2") format("woff2");
-        font-weight: 500;
-        font-style: normal;
-        font-display: swap;
-    }
+    font_css = _build_font_face_css()
+    css = (
+        "<style>\n"
+        "/* Self-hosted fonts embedded as cached base64 woff2 (zero external network requests) */\n"
+        + font_css
+        + """
 
     :root {
         --mt-primary: #3AA6A0;
@@ -795,4 +798,5 @@ def inject_theme() -> None:
     }
     </style>
     """
+    )
     st.markdown(css, unsafe_allow_html=True)
