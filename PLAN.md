@@ -317,7 +317,7 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 ### Phase 4: Deployment
 
-- [ ] **4.1 Fresh-install test.** Create a new venv, install only from `requirements.txt`, run `scripts/precompute.py` and the app.
+- [x] **4.1 Fresh-install test.** Create a new venv, install only from `requirements.txt`, run `scripts/precompute.py` and the app.
   *Done when:* it works from scratch with no missing packages.
 - [ ] **4.2 GitHub.** User creates a **public** GitHub repo. Agent runs `check_secrets.py`, then commits and gives the push commands. Confirm `data/` and `artifacts/` are included and `.env` is not.
   *Done when:* repo visible on GitHub with no secrets.
@@ -384,3 +384,4 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-28 | 2.11d–2.11i | `src/muletrace/ui/{components,graph_view,transaction_trail}.py`, `pages/1..4_*.py` | Restyled shared components (Phosphor SVGs, full-border `hint_banner`, empty/error/skeleton states), all 4 pages, dark `#131209` pyvis graph with base64 Geist Mono, flat dark Plotly charts | Pass |
 | 2026-12-28 | 2.11j | `scripts/audit_ui.py`, `PLAN.md` | `audit_ui.py` (`0 findings`), `check_secrets.py` (`0 findings`), `pytest -q` (`24 passed in 2.01s`), all `AppTest` flows + offline graph HTML (`707.7 KB`) verified | Pass |
 | 2026-12-28 | UI Fix | `src/muletrace/ui/{theme,components}.py`, `pages/4_Model_Performance.py` | Fixed centering (1184px), top chip clipping, Manrope/Geist Mono `!important`, 24/32 title & 36/40 KPI sizes, borderless 256px sidebar + 4 Phosphor SVG mask icons, equal-height matrix + pure HTML bar chart card, 7-pattern honest test-split list, 48px hard-case rows (left-aligned Result); `audit_ui.py` (`0 findings`), `AppTest` OK | Pass |
+| 2026-12-29 | 4.1 | `README.md`, `tests/test_rules.py`, `PLAN.md` | Updated `README.md` (`labels.csv` synthetic note + 4 absent test-split patterns note); added 4 handmade absent-pattern rule tests (`7/7` pass in `test_rules.py`); fresh Python 3.11.9 venv (`tmp\fresh_venv`) installed `requirements.txt` cleanly, `precompute.py` (76.05s), `pytest` (28/28 passed), `audit_ui.py` (`0 findings`), `streamlit run app.py` (`/_stcore/health` `200 ok`, `/app/static/fonts/manrope-400.woff2` `200`), `check_secrets.py` (`0 findings`) | Pass |

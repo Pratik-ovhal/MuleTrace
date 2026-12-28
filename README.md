@@ -86,7 +86,7 @@ All data is **synthetic**. No real person, bank account, or transaction is repre
 | `accounts.csv` | `account_id, account_type, created_date, city` | Mules appear with normal-looking types (`salaried` / `student` / `small_business`). |
 | `transactions.csv` | `txn_id, from_account, to_account, amount_inr, timestamp, channel` | Sorted by time, 5 Jan to 18 Feb 2025 (45 days). |
 | `devices.csv` | `account_id, device_id` | Some accounts have 2 devices; some devices are shared. |
-| `labels.csv` | `account_id, is_mule, ring_id, pattern_type` | **Evaluation/training only.** Never fed to feature/rule/trace/UI code. |
+| `labels.csv` | `account_id, is_mule, ring_id, pattern_type` | Synthetic labels, used only for training and evaluation, never to score accounts in the app. |
 
 - **Size (seed 42):** `8,000` accounts, `149` mules (`1.9%`) across `20` rings, `110,711` transactions (`3,875` involving a mule), and `319` legitimate hard-negative accounts (busy shops: `60`, payroll employers: `110`, rent-forwarding landlords: `89`, family shared devices: `60`).
 - **Injected mule patterns (20 rings):** `fan_in` (4), `fan_out` (3), `rapid_pass_through` (3), `layering` (4), `ring` (2), `shared_device` (2), `new_account_burst` (2), including 3 slower "stealth" rings.
@@ -103,6 +103,7 @@ Headline metrics are reported **once on the held-out TEST split** (6 unseen mule
 
 - The alert threshold (`34`) and rule weights were frozen from **out-of-fold** predictions using `GroupKFold(n_splits=5)` on the training split (14 rings, `5,604` accounts).
 - Test performance (`Precision 89.66%`, `Recall 65.00%`, `False-alert rate 0.13%`, `F1 0.7536`, `PR-AUC 0.8036`) is **lower** than training out-of-fold F1 (`0.8627`) — primarily due to multi-tier `layering` recall on unseen rings — and is reported honestly without post-hoc adjustment.
+- Because the frozen ring-grouped test split (`seed=42`, 6 of 20 rings) drew `rapid_pass_through`, `layering`, and `ring` rings only, **recall is not measured on the test split for `fan_in`, `fan_out`, `shared_device`, and `new_account_burst`**.
 - Rules + ML substantially outperforms the rule-only baseline on the same test split (`F1 0.7536` vs. `0.5208`, false-alert rate `0.13%` vs. `1.32%`).
 
 ## Security & Privacy

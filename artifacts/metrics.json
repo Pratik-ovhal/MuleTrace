@@ -76,8 +76,8 @@
     }
   ],
   "latency": {
-    "ms_per_account": 0.0087,
-    "total_seconds_all_accounts": 0.0696,
+    "ms_per_account": 0.0106,
+    "total_seconds_all_accounts": 0.0847,
     "accounts_scored": 8000
   },
   "split": {
