@@ -1,30 +1,29 @@
-"""Trace a Complaint page — 3-stage reactive investigation flow (PLAN.md Step 2.7).
-
-Stage 1: Search (empty on open; Victim account ID + collapsed Optional filters)
-Stage 2: Transactions table for that account (single-row selection)
-Stage 3: Money trail graph, timeline, and risk explanation (only after row selected)
-"""
+"""Trace a Complaint page — 3 stage dark theme investigation flow (Step 2.11f)."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from muletrace.ui.components import render_footer, render_page_header, render_top_bar
+from muletrace.ui.components import (
+    render_empty_state,
+    render_footer,
+    render_inline_error,
+    render_page_header,
+    render_top_bar,
+)
 from muletrace.ui.data_cache import get_accounts
 from muletrace.ui.transaction_trail import (
     cached_account_transactions,
-    inject_green_form_button_css,
     render_money_trail_panel,
     render_transactions_table,
 )
 
-inject_green_form_button_css()
 render_top_bar()
 
 accounts_df = get_accounts()
 valid_accounts = set(accounts_df["account_id"].astype(str).str.upper().tolist())
 
-# Initialize page-specific session state (strictly empty on fresh open)
+# Page specific session state (strictly empty on fresh open)
 state_defaults = {
     "trace_searched_account": "",
     "trace_account_not_found": False,
@@ -43,23 +42,23 @@ for key, val in state_defaults.items():
     if key not in st.session_state:
         st.session_state[key] = val
 
-# One-time prefill if another page navigated here with an account ID
+# One time prefill if another page navigated here with an account ID
 prefill_account = st.session_state.pop("trace_prefill_account", None)
 if prefill_account is not None:
     st.session_state["trace_victim_input"] = str(prefill_account).strip().upper()
 
 render_page_header(
     "Trace a complaint",
-    "Search an account, select a transaction, and inspect where the money moved next",
+    "Enter the victim's account ID to list its transactions, then follow the money.",
 )
 
-# STAGE 1: Search
+# Stage 1: Search form (Enter submits, teal primary Trace button)
 with st.form("trace_search_form", clear_on_submit=False):
     s_col, b_col = st.columns([6.5, 1.5], vertical_alignment="bottom")
     with s_col:
         victim_raw = st.text_input(
             "Victim account ID",
-            placeholder="e.g. ACC004128",
+            placeholder="For example ACC004128",
             key="trace_victim_input",
         )
     with b_col:
@@ -77,7 +76,7 @@ with st.form("trace_search_form", clear_on_submit=False):
                 min_value=0.0,
                 value=None,
                 step=500.0,
-                placeholder="No min",
+                placeholder="0",
                 key="trace_min_amt",
             )
         with f4:
@@ -86,7 +85,7 @@ with st.form("trace_search_form", clear_on_submit=False):
                 min_value=0.0,
                 value=None,
                 step=500.0,
-                placeholder="No max",
+                placeholder="Any",
                 key="trace_max_amt",
             )
         with f5:
@@ -106,7 +105,7 @@ if trace_submitted:
         st.session_state["trace_searched_account"] = ""
         st.session_state["trace_account_not_found"] = False
         st.session_state["trace_txns_df"] = None
-        st.warning("Enter a victim account ID to search")
+        st.warning("Enter a victim account ID to search.")
     elif cleaned_acc not in valid_accounts:
         st.session_state["trace_searched_account"] = cleaned_acc
         st.session_state["trace_account_not_found"] = True
@@ -135,18 +134,23 @@ if trace_submitted:
             direction=direction,
         )
 
-# STAGE 2: Transactions table
+# Stage 2: Empty state, not found state, or transactions table
 searched_acc = st.session_state.get("trace_searched_account", "")
 not_found = bool(st.session_state.get("trace_account_not_found", False))
 txns_df = st.session_state.get("trace_txns_df")
 
 if not searched_acc:
-    st.info("Enter a victim account ID above and press Trace to view its transactions")
+    render_empty_state(
+        title="No account traced yet",
+        subtitle="Enter an account ID above. You will see every payment on that account, then pick one to see where the money went.",
+        icon="trace",
+        steps=["1 Enter the account ID", "2 Pick a payment", "3 Read the money trail"],
+    )
     render_footer()
     st.stop()
 
 if not_found:
-    st.error("Account not found in the data")
+    render_inline_error("Account not found in the data. Check the ID and try again.")
     render_footer()
     st.stop()
 
@@ -155,19 +159,15 @@ selected_txn_id = render_transactions_table(
     txns_df=txns_df,
     heading=f"Transactions for {searched_acc}",
     table_key=table_key,
-    empty_message="No transactions match the selected filters",
+    empty_message="No transactions match the selected filters.",
 )
 st.session_state["trace_selected_txn_id"] = selected_txn_id
 
-if txns_df is None or txns_df.empty:
+if txns_df is None or txns_df.empty or not selected_txn_id:
     render_footer()
     st.stop()
 
-if not selected_txn_id:
-    render_footer()
-    st.stop()
-
-# STAGE 3: Money trail
+# Stage 3: Money trail
 render_money_trail_panel(
     selected_txn_id=selected_txn_id,
     state_prefix="trace",

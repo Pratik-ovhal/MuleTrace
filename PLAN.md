@@ -298,13 +298,13 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
   *Done when:* `DESIGN_NOTES.md` covers all 10 folders, tokens, rules audit, differences, and Streamlit constraints.
 - [x] **2.11b Foundations.** Self-host Manrope (400, 500, 600) and Geist Mono (400, 500) woff2 in `static/fonts/` (`enableStaticServing = true`), update `.streamlit/config.toml` dark theme (`#181818` / `#1F1F1F` / `#F5F5F5` / `#3AA6A0`), define all colors/spacings/radii as CSS variables in `ui/theme.py`, add named text style classes (`heading 3/5/6`, `title 2/3/4`, `body 4/5/6`, `button md/sm`, `caption 3/5`), add label & date mapping (`"18 Feb 2025, 13:42"`, no hyphens) in `ui/formatting.py`, and note font licences in `README.md`.
 - [x] **2.11c App shell.** Sidebar `#000000` (brand at top + 4 links only, no footer/counter), top bar chip (`"Demo: synthetic data"` only), Rule 7 footer.
-- [ ] **2.11d Shared components.** Stat card, risk badge (icon + word + semantic color), score bar, buttons (all states), inputs (all states), `hint_banner` (2 states, full 1px border, filled icon square, NO left-only bar), empty state, error state, skeleton loader, reason list.
-- [ ] **2.11e Alerts page + loading skeleton.** Match `alerts` and `alerts_loading` layouts.
-- [ ] **2.11f Trace a complaint page.** 3 stages (`trace_a_complaint`, `trace_a_complaint_transactions`, `trace_a_complaint_money_trail`) + empty state.
-- [ ] **2.11g Account review page.** 3 states (`account_review`, `account_review_empty`, `account_review_not_found`).
-- [ ] **2.11h Model performance page.** Match `model_performance` layout using `artifacts/metrics.json` only: 4 KPI cards (Precision, Recall, False alert rate, F1 score), 2×2 confusion matrix, 3-group `Rules only vs rules plus ML` chart (Precision, Recall, F1 score) with `"PR AUC on the test split: 0.xx"` caption-5 line inside that card, `Recall by pattern` bars, `Hard cases handled correctly` table.
-- [ ] **2.11i Graph and charts restyle.** Pyvis graph (`#131209` canvas, teal victim, risk nodes, grey shared-device square, mono edge labels) and flat dark Plotly charts.
-- [ ] **2.11j Design QA audit and final check.** Create and run `scripts/audit_ui.py` (must exit 0), visually check all pages against `screen.png`, verify all flows, `pytest`, and `check_secrets.py`.
+- [x] **2.11d Shared components.** Stat card, risk badge (icon + word + semantic color), score bar, buttons (all states), inputs (all states), `hint_banner` (2 states, full 1px border, filled icon square, NO left-only bar), empty state, error state, skeleton loader, reason list.
+- [x] **2.11e Alerts page + loading skeleton.** Match `alerts` and `alerts_loading` layouts.
+- [x] **2.11f Trace a complaint page.** 3 stages (`trace_a_complaint`, `trace_a_complaint_transactions`, `trace_a_complaint_money_trail`) + empty state.
+- [x] **2.11g Account review page.** 3 states (`account_review`, `account_review_empty`, `account_review_not_found`).
+- [x] **2.11h Model performance page.** Match `model_performance` layout using `artifacts/metrics.json` only: 4 KPI cards (Precision, Recall, False alert rate, F1 score), 2×2 confusion matrix, 3-group `Rules only vs rules plus ML` chart (Precision, Recall, F1 score) with `"PR AUC on the test split: 0.xx"` caption-5 line inside that card, `Recall by pattern` bars, `Hard cases handled correctly` table.
+- [x] **2.11i Graph and charts restyle.** Pyvis graph (`#131209` canvas, teal victim, risk nodes, grey shared-device square, mono edge labels) and flat dark Plotly charts.
+- [x] **2.11j Design QA audit and final check.** Create and run `scripts/audit_ui.py` (must exit 0), visually check all pages against `screen.png`, verify all flows, `pytest`, and `check_secrets.py`.
 
 ### Phase 3: Quality and security
 
@@ -381,3 +381,5 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-28 | 2.11a | `PLAN.md`, `DESIGN_NOTES.md` | Confirmed all 10 new Stitch folders have both `code.html` and `screen.png`; audited HTML rules; rewrote `DESIGN_NOTES.md` (no code changed) | Pass |
 | 2026-12-28 | 2.11b | `static/fonts/*.woff2`, `.streamlit/config.toml`, `src/muletrace/ui/{theme,formatting}.py`, `README.md` | Local static font probe HTTP `200` (`14404` bytes); formatting assertions OK; `pytest -q` (`24 passed in 1.78s`); `check_secrets.py` clean | Pass |
 | 2026-12-28 | 2.11c | `src/muletrace/ui/components.py` | `AppTest` confirmed `app.py` + 4/4 pages OK with `mt-demo-chip` and Rule 7 footer; `pytest -q` (`24 passed in 2.58s`); `check_secrets.py` clean | Pass |
+| 2026-12-28 | 2.11d–2.11i | `src/muletrace/ui/{components,graph_view,transaction_trail}.py`, `pages/1..4_*.py` | Restyled shared components (Phosphor SVGs, full-border `hint_banner`, empty/error/skeleton states), all 4 pages, dark `#131209` pyvis graph with base64 Geist Mono, flat dark Plotly charts | Pass |
+| 2026-12-28 | 2.11j | `scripts/audit_ui.py`, `PLAN.md` | `audit_ui.py` (`0 findings`), `check_secrets.py` (`0 findings`), `pytest -q` (`24 passed in 2.01s`), all `AppTest` flows + offline graph HTML (`707.7 KB`) verified | Pass |

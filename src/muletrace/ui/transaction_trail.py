@@ -1,4 +1,4 @@
-"""Shared transactions table and money-trail components for Trace & Account Review.
+"""Shared transactions table and money trail components for Trace and Account review.
 
 Used by both `pages/2_Trace_a_Complaint.py` and `pages/3_Account_Review.py`
 to avoid duplicate logic while keeping page-specific `st.session_state` keys isolated.
@@ -19,6 +19,7 @@ from muletrace.ui.components import (
     render_reason_list,
     render_section_head,
     risk_badge_html,
+    score_bar_html,
 )
 from muletrace.ui.data_cache import (
     get_devices,
@@ -27,30 +28,8 @@ from muletrace.ui.data_cache import (
     get_scores,
     get_transactions,
 )
-from muletrace.ui.formatting import format_inr, format_minutes
+from muletrace.ui.formatting import display_label, format_inr, format_minutes, format_timestamp
 from muletrace.ui.graph_view import build_trace_graph_html
-from muletrace.ui.theme import COLORS
-
-
-def inject_green_form_button_css() -> None:
-    """Style st.form_submit_button in primary green to match the Trace/Review CTA spec."""
-    st.markdown(
-        f"""
-        <style>
-        div[data-testid="stFormSubmitButton"] > button {{
-            background-color: {COLORS["action_green"]} !important;
-            border: 1px solid {COLORS["action_green"]} !important;
-            color: #FFFFFF !important;
-            font-weight: 600 !important;
-        }}
-        div[data-testid="stFormSubmitButton"] > button:hover {{
-            background-color: {COLORS["action_green_hover"]} !important;
-            border-color: {COLORS["action_green_hover"]} !important;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
 
 
 @st.cache_data(show_spinner=False)
@@ -79,7 +58,7 @@ def cached_account_transactions(
 
 @st.cache_data(show_spinner=False)
 def cached_money_trail(txn_id: str) -> dict | None:
-    """Cached forward money-trail trace keyed by txn_id."""
+    """Cached forward money trail trace keyed by txn_id."""
     transactions_df = get_transactions()
     scores_df = get_scores()
     devices_df = get_devices()
@@ -95,7 +74,7 @@ def render_transactions_table(
     table_key: str,
     empty_message: str = "No transactions match the selected filters",
 ) -> str | None:
-    """Render single-row selectable transactions table; return selected txn_id or None."""
+    """Render single row selectable transactions table; return selected txn_id or None."""
     if txns_df is None or txns_df.empty:
         render_section_head(heading, "0 transactions")
         st.info(empty_message)
@@ -111,13 +90,15 @@ def render_transactions_table(
     display_df = pd.DataFrame(
         {
             "Transaction ID": txns_df["txn_id"].astype(str),
-            "Date and time": txns_df["timestamp"].astype(str),
-            "Direction": txns_df["direction"].astype(str),
+            "Date and time": txns_df["timestamp"].map(format_timestamp),
+            "Direction": txns_df["direction"].astype(str).map(
+                lambda d: f"↑ {d}" if d == "Sent" else f"↓ {d}"
+            ),
             "Counterparty": txns_df["counterparty"].astype(str),
             "Amount": txns_df["amount_inr"].map(lambda v: format_inr(float(v))),
             "Channel": txns_df["channel"].astype(str),
             "Counterparty risk": txns_df["counterparty_band"].map(
-                lambda b: f"{'●' if b == 'HIGH' else ('◐' if b == 'MEDIUM' else '○')} {b}"
+                lambda b: f"{'▲' if b == 'HIGH' else ('—' if b == 'MEDIUM' else '✓')} {display_label(b)}"
             ),
         }
     )
@@ -129,6 +110,15 @@ def render_transactions_table(
         on_select="rerun",
         selection_mode="single-row",
         key=table_key,
+        column_config={
+            "Transaction ID": st.column_config.TextColumn("Transaction ID", width="medium"),
+            "Date and time": st.column_config.TextColumn("Date and time", width="medium"),
+            "Direction": st.column_config.TextColumn("Direction", width="small"),
+            "Counterparty": st.column_config.TextColumn("Counterparty", width="small"),
+            "Amount": st.column_config.TextColumn("Amount", width="small"),
+            "Channel": st.column_config.TextColumn("Channel", width="small"),
+            "Counterparty risk": st.column_config.TextColumn("Counterparty risk", width="small"),
+        },
     )
 
     selected_rows: list[int] = []
@@ -143,7 +133,11 @@ def render_transactions_table(
 
     if selected_txn_id:
         banner_slot.markdown(
-            hint_banner("success", f"Showing money trail for {selected_txn_id}"),
+            hint_banner(
+                "success",
+                f"Showing money trail for {selected_txn_id}",
+                "Check another row to switch the trail, or uncheck to clear the selection.",
+            ),
             unsafe_allow_html=True,
         )
     else:
@@ -163,7 +157,7 @@ def render_money_trail_panel(
     state_prefix: str,
     show_open_review_button: bool = True,
 ) -> None:
-    """Render Stage 3 money trail: pyvis graph, legend, timeline, and inspection panel."""
+    """Render Stage 3 money trail: dark graph, legend, inspection panel, and hop timeline."""
     t0 = time.perf_counter()
     trace_result = cached_money_trail(selected_txn_id)
     elapsed_ms = (time.perf_counter() - t0) * 1000.0
@@ -179,17 +173,35 @@ def render_money_trail_panel(
     feat_lookup = features_df.set_index(features_df["account_id"].astype(str))
 
     receiving_acc = str(trace_result["seed_txn"]["to"])
-    render_section_head(
-        f"Trail starts from the receiving account {receiving_acc}",
-        f"Transaction {selected_txn_id} · traced in {elapsed_ms:.0f} ms",
+    st.markdown(
+        f'<div class="body-5" style="color:var(--mt-ink-secondary);margin:16px 0 8px 0;">'
+        f'Trail starts from the receiving account <span class="mt-mono" style="color:var(--mt-ink-primary);">{html.escape(receiving_acc)}</span>'
+        f'</div>',
+        unsafe_allow_html=True,
     )
 
     onward_edges = [e for e in trace_result["edges"] if str(e["txn_id"]) != str(selected_txn_id)]
     no_onward = len(onward_edges) == 0
 
-    graph_col, panel_col = st.columns([8.2, 3.8], gap="medium")
+    graph_col, panel_col = st.columns([8, 4], gap="medium")
 
     with graph_col:
+        n_nodes = len(trace_result["nodes"])
+        n_edges = len(trace_result["edges"])
+        n_dev = len(trace_result["shared_devices"])
+        meta_txt = f"{n_nodes} connected nodes · {n_edges} transfers · {n_dev} shared devices · {elapsed_ms:.0f} ms"
+        if trace_result.get("capped"):
+            meta_txt += " · capped at 40"
+
+        st.markdown(
+            f'<div class="mt-card" style="padding:16px;">'
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;">'
+            f'<span class="title-3" style="color:var(--mt-ink-primary);">Money trail</span>'
+            f'<span class="caption-5" style="color:var(--mt-ink-subtle);">{html.escape(meta_txt)}</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+
         if no_onward:
             st.info("Money stayed in this account. No onward transfers found.")
             recv_node = next(
@@ -206,71 +218,23 @@ def render_money_trail_panel(
                 "max_hop_reached": 0,
                 "capped": False,
             }
-            with st.spinner("Rendering graph"):
-                graph_html = build_trace_graph_html(single_node_trace, height_px=340)
-                components.html(graph_html, height=352, scrolling=False)
+            graph_html = build_trace_graph_html(single_node_trace, height_px=340)
+            components.html(graph_html, height=348, scrolling=False)
         else:
-            n_nodes = len(trace_result["nodes"])
-            n_edges = len(trace_result["edges"])
-            n_dev = len(trace_result["shared_devices"])
-            meta_txt = f"{n_nodes} accounts · {n_edges} transfers · {n_dev} shared devices"
-            if trace_result.get("capped"):
-                meta_txt += " · capped at 40 nodes"
+            graph_html = build_trace_graph_html(trace_result, height_px=420)
+            components.html(graph_html, height=428, scrolling=False)
 
-            st.markdown(
-                f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">'
-                f'<span style="font-size:14px;font-weight:500;color:{COLORS["text_primary"]};">Money trail network</span>'
-                f'<span style="font-size:12px;color:{COLORS["text_muted"]};">{html.escape(meta_txt)}</span>'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
-            with st.spinner("Rendering network graph"):
-                graph_html = build_trace_graph_html(trace_result, height_px=440)
-                components.html(graph_html, height=452, scrolling=False)
-
-        # Quiet inline legend (full perimeter border container, nested radius)
+        # Inline legend strip inside full-perimeter inner tile
         st.markdown(
-            f'<div class="mt-inner-tile" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:8px;font-size:12px;line-height:16px;'
-            f'color:{COLORS["text_secondary"]};">'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["victim_stroke"]};margin-right:8px;"></span>Victim</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_high"]};margin-right:8px;"></span>High risk (70 to 100)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["risk_medium"]};margin-right:8px;"></span>Medium risk (40 to 69)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background:{COLORS["outline"]};margin-right:8px;"></span>Low (&lt;40)</span>'
-            f'<span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:{COLORS["device_stroke"]};margin-right:8px;"></span>Shared device</span>'
-            f'</div>',
+            '<div class="mt-inner-tile" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;">'
+            '<span class="caption-5" style="color:var(--mt-ink-secondary);"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background-color:var(--mt-primary);margin-right:8px;"></span>Victim</span>'
+            '<span class="caption-5" style="color:var(--mt-ink-secondary);"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background-color:var(--mt-risk-high);margin-right:8px;"></span>High risk</span>'
+            '<span class="caption-5" style="color:var(--mt-ink-secondary);"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background-color:var(--mt-risk-medium);margin-right:8px;"></span>Medium risk</span>'
+            '<span class="caption-5" style="color:var(--mt-ink-secondary);"><span style="display:inline-block;width:8px;height:8px;border-radius:9999px;background-color:var(--mt-risk-low);margin-right:8px;"></span>Low risk</span>'
+            '<span class="caption-5" style="color:var(--mt-ink-secondary);"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background-color:var(--mt-ink-subtle);margin-right:8px;"></span>Shared device</span>'
+            '</div></div>',
             unsafe_allow_html=True,
         )
-
-        # Hop timeline
-        if not no_onward:
-            timeline = trace_result["timeline"]
-            elapsed_str = format_minutes(float(trace_result["total_elapsed_minutes"]))
-            max_hop = int(trace_result["max_hop_reached"])
-            render_section_head("Transfer timeline", f"{elapsed_str} across {max_hop} hops")
-
-            cards_html = ""
-            for edge in timeline[:8]:
-                ts_short = str(edge["timestamp"])[11:16]
-                date_short = str(edge["timestamp"])[5:10]
-                amt_str = format_inr(float(edge["amount_inr"]))
-                gap_val = float(edge["gap_minutes"])
-                gap_str = "+0m" if gap_val <= 0 else f"+{format_minutes(gap_val)}"
-                cards_html += (
-                    f'<div style="min-width:144px;flex:1;padding:12px;border-radius:12px;'
-                    f'background:{COLORS["surface"]};border:1px solid {COLORS["hairline"]};">'
-                    f'<div class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{ts_short} · {date_short}</div>'
-                    f'<div style="font-size:14px;line-height:20px;font-weight:500;color:{COLORS["text_primary"]};margin:4px 0;">{html.escape(amt_str)} '
-                    f'<span class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{gap_str}</span></div>'
-                    f'<div class="mt-mono" style="font-size:12px;line-height:16px;color:{COLORS["text_secondary"]};">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
-                    f'</div>'
-                )
-            st.markdown(
-                f'<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;">{cards_html}</div>',
-                unsafe_allow_html=True,
-            )
-            if len(timeline) > 8:
-                with st.expander(f"All {len(timeline)} transfers"):
-                    st.dataframe(timeline, width="stretch", hide_index=True)
 
     with panel_col:
         trail_nodes_sorted = sorted(
@@ -279,15 +243,20 @@ def render_money_trail_panel(
         )
         inspect_options = [str(n["id"]) for n in trail_nodes_sorted]
         inspect_labels = {
-            str(n["id"]): f"{n['id']} · {str(n['band']).capitalize()} {int(n['final_score'])} · Hop {int(n['hop'])}"
+            str(n["id"]): f"{n['id']} ({display_label(n['band'])} risk)"
             for n in trail_nodes_sorted
         }
 
+        st.markdown(
+            '<div class="title-3" style="color:var(--mt-ink-primary);margin-bottom:8px;">Inspect an account in this trail</div>',
+            unsafe_allow_html=True,
+        )
         sel_acc = st.selectbox(
             "Inspect an account in this trail",
             options=inspect_options,
             index=0,
             format_func=lambda aid: inspect_labels.get(aid, aid),
+            label_visibility="collapsed",
             key=f"{state_prefix}_inspect_acc_{selected_txn_id}",
         )
 
@@ -316,25 +285,18 @@ def render_money_trail_panel(
                 if not any("created" in r.lower() or "opened" in r.lower() for r in reason_list):
                     reason_list.append(age_txt)
 
-            card_html = (
+            st.markdown(
                 f'<div class="mt-card">'
-                f'<div style="font-size:14px;line-height:20px;font-weight:500;color:{COLORS["text_primary"]};margin-bottom:4px;">Why this was flagged</div>'
                 f'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
-                f'<span class="mt-mono" style="font-size:14px;line-height:20px;font-weight:500;">{html.escape(sel_acc)}</span>'
-                f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">{html.escape(status_txt)}</span>'
-                f'</div>'
-                f'<div class="mt-rule" style="margin-bottom:12px;"></div>'
-                f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">'
-                f'<span style="font-size:12px;line-height:16px;color:{COLORS["text_muted"]};">Risk score</span>'
+                f'<span class="caption-5" style="color:var(--mt-ink-secondary);">Risk score</span>'
                 f'{risk_badge_html(band)}'
                 f'</div>'
-                f'<div class="mt-mono" style="font-size:30px;line-height:36px;font-weight:600;color:{COLORS["text_primary"]};font-variant-numeric:tabular-nums;">'
-                f'{fscore}<span style="font-size:16px;line-height:24px;color:{COLORS["text_muted"]};font-weight:400;"> / 100</span>'
-                f'</div>'
-                f'</div>'
+                f'<div style="margin-bottom:16px;">{score_bar_html(fscore, band)}</div>'
+                f'<div class="caption-5" style="color:var(--mt-ink-subtle);margin-bottom:8px;">{html.escape(status_txt)}</div>'
+                f'<div class="caption-3" style="color:var(--mt-ink-secondary);margin-bottom:8px;">Reasons for this score</div>'
+                f'</div>',
+                unsafe_allow_html=True,
             )
-            st.markdown(card_html, unsafe_allow_html=True)
-
             render_reason_list(reason_list[:4], band=band)
             st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
 
@@ -356,13 +318,51 @@ def render_money_trail_panel(
                 st.session_state["dispositions"][sel_acc] = "cleared"
                 st.rerun()
 
-            if disp:
-                st.caption(f"Demo status: {status_txt}")
-
             if show_open_review_button and st.button(
                 "Open account review",
+                type="secondary",
                 width="stretch",
                 key=f"{state_prefix}_open_rev_{selected_txn_id}_{sel_acc}",
             ):
                 st.session_state["review_prefill_account"] = sel_acc
                 st.switch_page("pages/3_Account_Review.py")
+
+    # Timeline of hops full-width below graph + panel
+    if not no_onward:
+        timeline = trace_result["timeline"]
+        elapsed_str = format_minutes(float(trace_result["total_elapsed_minutes"]))
+        max_hop = int(trace_result["max_hop_reached"])
+        render_section_head("Timeline of hops", f"{elapsed_str} across {max_hop} hops")
+
+        cards_html = ""
+        for idx, edge in enumerate(timeline[:6]):
+            ts_str = format_timestamp(edge["timestamp"])
+            amt_str = format_inr(float(edge["amount_inr"]))
+            gap_val = float(edge["gap_minutes"])
+            gap_lbl = "0 min later" if gap_val <= 0 else f"{format_minutes(gap_val)} later"
+            id_color = "var(--mt-accent-text)" if idx == 0 else "var(--mt-ink-primary)"
+            action_txt = f"Sent {amt_str}" if idx == 0 else f"Forwarded {amt_str}"
+            cards_html += (
+                f'<div class="mt-inner-tile" style="min-width:176px;flex:1;">'
+                f'<div class="caption-5" style="color:var(--mt-ink-subtle);">{html.escape(ts_str)}</div>'
+                f'<div class="mt-mono body-4" style="color:{id_color};margin:4px 0;">{html.escape(str(edge["from"]))} → {html.escape(str(edge["to"]))}</div>'
+                f'<div class="caption-5" style="color:var(--mt-ink-secondary);">{html.escape(action_txt)} · {html.escape(gap_lbl)}</div>'
+                f'</div>'
+            )
+        st.markdown(
+            f'<div style="display:flex;flex-wrap:wrap;gap:12px;">{cards_html}</div>',
+            unsafe_allow_html=True,
+        )
+        if len(timeline) > 6:
+            with st.expander(f"All {len(timeline)} transfers"):
+                show_tl = pd.DataFrame(
+                    {
+                        "Transaction ID": [str(e["txn_id"]) for e in timeline],
+                        "Date and time": [format_timestamp(e["timestamp"]) for e in timeline],
+                        "From": [str(e["from"]) for e in timeline],
+                        "To": [str(e["to"]) for e in timeline],
+                        "Amount": [format_inr(float(e["amount_inr"])) for e in timeline],
+                        "Gap": [format_minutes(float(e["gap_minutes"])) for e in timeline],
+                    }
+                )
+                st.dataframe(show_tl, width="stretch", hide_index=True)
