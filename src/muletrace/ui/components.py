@@ -302,10 +302,12 @@ def render_section_head(title: str, meta: str = "") -> None:
 def render_footer() -> None:
     """Mandatory compliance footer shown on every page (PLAN.md Rule 7)."""
     st.markdown(
+        f'<div class="mt-footer-wrap">'
         f'<div class="mt-rule"></div>'
         f'<div class="mt-footer">'
         f'<span>{html.escape(config.FOOTER_TEXT)}</span>'
         f'<span>Synthetic dataset · Amounts in INR (₹)</span>'
+        f'</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
