@@ -262,23 +262,24 @@ def inject_theme() -> None:
         mask-position: center;
         transition: background-color 300ms var(--ease);
     }
-    /* Alerts: exclamation circle */
-    section[data-testid="stSidebar"] [data-testid="stPageLink"]:nth-of-type(1) [data-testid="stPageLink-NavLink"]::before {
+    /* Alerts: exclamation circle (default first link, also matched by href) */
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href*="Alerts" i]::before,
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href="/" i]::before {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cline x1='12' y1='8' x2='12' y2='12.5'/%3E%3Ccircle cx='12' cy='16' r='0.75' fill='black' stroke='none'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cline x1='12' y1='8' x2='12' y2='12.5'/%3E%3Ccircle cx='12' cy='16' r='0.75' fill='black' stroke='none'/%3E%3C/svg%3E");
     }
     /* Trace a complaint: branch / git-branch */
-    section[data-testid="stSidebar"] [data-testid="stPageLink"]:nth-of-type(2) [data-testid="stPageLink-NavLink"]::before {
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href*="Trace" i]::before {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='2.5'/%3E%3Ccircle cx='6' cy='18' r='2.5'/%3E%3Ccircle cx='18' cy='12' r='2.5'/%3E%3Cpath d='M6 8.5v7M8.5 6H12a3 3 0 0 1 3 3v.5'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='2.5'/%3E%3Ccircle cx='6' cy='18' r='2.5'/%3E%3Ccircle cx='18' cy='12' r='2.5'/%3E%3Cpath d='M6 8.5v7M8.5 6H12a3 3 0 0 1 3 3v.5'/%3E%3C/svg%3E");
     }
     /* Account review: user check */
-    section[data-testid="stSidebar"] [data-testid="stPageLink"]:nth-of-type(3) [data-testid="stPageLink-NavLink"]::before {
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href*="Review" i]::before {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8.5' r='3.5'/%3E%3Cpath d='M4 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5'/%3E%3Cpath d='M16.5 11.5l1.8 1.8 3.2-3.3'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8.5' r='3.5'/%3E%3Cpath d='M4 19c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5'/%3E%3Cpath d='M16.5 11.5l1.8 1.8 3.2-3.3'/%3E%3C/svg%3E");
     }
     /* Model performance: chart line up */
-    section[data-testid="stSidebar"] [data-testid="stPageLink"]:nth-of-type(4) [data-testid="stPageLink-NavLink"]::before {
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][href*="Performance" i]::before {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v16h16'/%3E%3Cpath d='M7 15l4-4 3 3 5-6'/%3E%3Cpath d='M16 8h3v3'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v16h16'/%3E%3Cpath d='M7 15l4-4 3 3 5-6'/%3E%3Cpath d='M16 8h3v3'/%3E%3C/svg%3E");
     }
@@ -301,14 +302,22 @@ def inject_theme() -> None:
     section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:hover p {
         color: var(--mt-ink-primary) !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] {
-        background-color: var(--mt-surface-raised);
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][aria-current="page"],
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"],
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][data-active="true"] {
+        background-color: var(--mt-surface-raised) !important;
     }
-    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"]::before {
-        background-color: var(--mt-accent-text);
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][aria-current="page"]::before,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"]::before,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][data-active="true"]::before {
+        background-color: var(--mt-accent-text) !important;
     }
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][aria-current="page"] span,
+    section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"][aria-current="page"] p,
     section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] span,
-    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] p {
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][aria-current="page"] p,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][data-active="true"] span,
+    section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"][data-active="true"] p {
         color: var(--mt-accent-text) !important;
     }
     section[data-testid="stSidebar"] [data-testid="stPageLink-NavLink"]:focus-visible {
