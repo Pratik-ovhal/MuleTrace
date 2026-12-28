@@ -321,9 +321,9 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
   *Done when:* it works from scratch with no missing packages.
 - [x] **4.2 GitHub.** User creates a **public** GitHub repo. Agent runs `check_secrets.py`, then commits and gives the push commands. Confirm `data/` and `artifacts/` are included and `.env` is not.
   *Done when:* repo visible on GitHub with no secrets.
-- [ ] **4.3 Deploy.** User deploys on Streamlit Community Cloud (main file `app.py`, Python 3.11). Agent provides the settings to paste. Smoke test all 4 pages **and verify `static/fonts/` static serving** on the live URL (if blocked, fall back to cached base64 `@font-face` woff2 embedding — no Google Fonts).
+- [x] **4.3 Deploy.** User deploys on Streamlit Community Cloud (main file `app.py`, Python 3.11). Agent provides the settings to paste. Smoke test all 4 pages **and verify `static/fonts/` static serving** on the live URL (if blocked, fall back to cached base64 `@font-face` woff2 embedding — no Google Fonts).
   *Done when:* the public URL loads and every page works.
-- [ ] **4.4 Demo script.** Write `DEMO_SCRIPT.md`: a 3-minute walkthrough (Alerts, then Trace a Complaint with a specific real transaction ID from the data, then Account Review flagged vs shop, then Model Performance), with the exact IDs to type.
+- [x] **4.4 Demo script.** Write `DEMO_SCRIPT.md`: a 3-minute walkthrough (Alerts, then Trace a Complaint with a specific real transaction ID from the data, then Account Review flagged vs shop, then Model Performance), with the exact IDs to type.
   *Done when:* the walkthrough runs end to end on the live site.
 
 ### Phase 5: Bonus (only if the user asks, in this order)
@@ -336,13 +336,13 @@ Tick `[x]` only after the "Done when" check passes. Do one step at a time.
 
 ## 8. Final checklist before submission
 
-- [ ] All 4 pages work on the live URL
-- [ ] No number on screen is hardcoded
-- [ ] Footer wording present on every page; no forbidden words
-- [ ] `metrics.json` is from the TEST split and the UI says so
-- [ ] README explains the synthetic data and limitations
-- [ ] `check_secrets.py` clean; `.env` ignored; no keys anywhere
-- [ ] Demo script rehearsed with real IDs
+- [x] All 4 pages work on the live URL
+- [x] No number on screen is hardcoded
+- [x] Footer wording present on every page; no forbidden words
+- [x] `metrics.json` is from the TEST split and the UI says so
+- [x] README explains the synthetic data and limitations
+- [x] `check_secrets.py` clean; `.env` ignored; no keys anywhere
+- [x] Demo script rehearsed with real IDs
 
 ---
 
@@ -386,3 +386,5 @@ _None yet._ (Resolved: installed Python 3.11.9 via `winget` per user instruction
 | 2026-12-28 | UI Fix | `src/muletrace/ui/{theme,components}.py`, `pages/4_Model_Performance.py` | Fixed centering (1184px), top chip clipping, Manrope/Geist Mono `!important`, 24/32 title & 36/40 KPI sizes, borderless 256px sidebar + 4 Phosphor SVG mask icons, equal-height matrix + pure HTML bar chart card, 7-pattern honest test-split list, 48px hard-case rows (left-aligned Result); `audit_ui.py` (`0 findings`), `AppTest` OK | Pass |
 | 2026-12-29 | 4.1 | `README.md`, `tests/test_rules.py`, `PLAN.md` | Updated `README.md` (`labels.csv` synthetic note + 4 absent test-split patterns note); added 4 handmade absent-pattern rule tests (`7/7` pass in `test_rules.py`); fresh Python 3.11.9 venv (`tmp\fresh_venv`) installed `requirements.txt` cleanly, `precompute.py` (76.05s), `pytest` (28/28 passed), `audit_ui.py` (`0 findings`), `streamlit run app.py` (`/_stcore/health` `200 ok`, `/app/static/fonts/manrope-400.woff2` `200`), `check_secrets.py` (`0 findings`) | Pass |
 | 2026-12-29 | 4.2 | `PLAN.md` | `check_secrets.py` (`0 findings`), `git check-ignore .env` (`.env`), `git ls-files` confirmed `data/`, `artifacts/`, `static/fonts/`, `.streamlit/config.toml` tracked and `.env` excluded; user pushed `master` (`e0da089`) to `https://github.com/Pratik-ovhal/MuleTrace.git` | Pass |
+| 2026-12-29 | 4.3 | `src/muletrace/ui/theme.py`, `PLAN.md` | Live URL `https://muletrace-incursion.streamlit.app/` smoke-tested across all 4 pages; `/app/static/fonts/` failed on Cloud (OTS HTML fallback), so switched to cached base64 `@font-face` woff2 embedding (`_build_font_face_css`); re-verified live URL after hard reload with 0 OTS/font errors and all 4 pages OK | Pass |
+| 2026-12-29 | 4.4 | `DEMO_SCRIPT.md`, `PLAN.md` | Verified all demo IDs (`ACC001600`, `ACC007329`, `ACC005273`, `TXN000093898`) and test-split `metrics.json` numbers against artifacts and `AppTest`; `pytest -q` (`28 passed`), `check_secrets.py` (`0 findings`); ticked Phase 4 & Section 8 final checklist | Pass |
