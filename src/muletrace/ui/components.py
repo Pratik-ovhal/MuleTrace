@@ -80,17 +80,18 @@ def render_reason_list(reasons: Iterable[str], band: str = "HIGH") -> None:
 def render_sidebar_brand() -> None:
     """Render flat geometric MuleTrace mark (two linked hops) and wordmark at top of sidebar."""
     logo_svg = (
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
-        '<line x1="5" y1="17" x2="12" y2="7" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round"/>'
-        '<line x1="12" y1="7" x2="19" y2="15" stroke="#A3A3A3" stroke-width="1.75" stroke-linecap="round"/>'
-        '<circle cx="5" cy="17" r="2.75" fill="#F5F5F5"/>'
-        '<circle cx="12" cy="7" r="2.75" fill="#F5F5F5"/>'
-        '<circle cx="19" cy="15" r="2.75" fill="#166534"/>'
-        '</svg>'
+        f'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">'
+        f'<line x1="6" y1="16" x2="12" y2="8" stroke="{COLORS["accent_text"]}" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<line x1="12" y1="8" x2="18" y2="14" stroke="{COLORS["accent_text"]}" stroke-width="1.5" stroke-linecap="round"/>'
+        f'<circle cx="6" cy="16" r="2.5" stroke="{COLORS["ink_primary"]}" stroke-width="1.5" fill="none"/>'
+        f'<circle cx="12" cy="8" r="2.5" stroke="{COLORS["ink_primary"]}" stroke-width="1.5" fill="none"/>'
+        f'<circle cx="18" cy="14" r="2.5" fill="{COLORS["primary"]}"/>'
+        f'</svg>'
     )
     with st.sidebar:
         st.markdown(
-            f'<div class="mt-brand">{logo_svg}'
+            f'<div class="mt-brand">'
+            f'<div class="mt-inner-tile" style="width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">{logo_svg}</div>'
             f'<div><div class="mt-brand-title">MuleTrace</div>'
             f'<div class="mt-brand-sub">Fraud operations</div></div></div>',
             unsafe_allow_html=True,
@@ -125,16 +126,17 @@ def hint_banner(kind: str, title: str, subtitle: str = "") -> str:
 
 
 def render_top_bar() -> None:
-    """Render minimal top bar with right-aligned synthetic data status indicator."""
+    """Render minimal top bar with right-aligned synthetic data chip only."""
     st.markdown(
-        f'<div class="mt-topbar-meta"><span class="mt-status-dot"></span>'
-        f'<span>{html.escape(config.SYNTHETIC_BADGE_TEXT)}</span></div>',
+        f'<div class="mt-topbar-meta">'
+        f'<span class="mt-demo-chip">{html.escape(config.SYNTHETIC_BADGE_TEXT)}</span>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
 
 def render_page_header(title: str, subtitle: str) -> None:
-    """Render hero/page heading capped at 680px with light gradient text per SKILL.md B5."""
+    """Render flat dark-theme page heading and subtitle."""
     st.markdown(
         f'<div class="mt-hero-wrap">'
         f'<h1 class="mt-page-title">{html.escape(title)}</h1>'
